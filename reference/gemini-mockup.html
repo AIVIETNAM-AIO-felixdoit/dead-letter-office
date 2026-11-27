@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hollowbrook Online WebMail v2.1 (1999)</title>
+<style>
+  :root {
+    --win-bg: #c0c0c0;
+    --win-dark: #808080;
+    --win-darker: #404040;
+    --win-light: #ffffff;
+    --win-blue: #000080;
+    --win-blue-light: #1084d0;
+    --crt-green: #33ff33;
+    --blood-red: #990000;
+  }
+
+  * { box-sizing: border-box; font-family: 'MS Sans Serif', 'Tahoma', 'Courier New', sans-serif; }
+  body {
+    margin: 0; padding: 0; background: #111; color: #000;
+    height: 100vh; overflow: hidden; user-select: none;
+  }
+
+  /* CRT Scanlines & Haunting Effects */
+  .crt-overlay {
+    pointer-events: none; position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+    background-size: 100% 3px;
+  }
+  body.haunting-1 .crt-overlay {
+    animation: flicker 6s infinite;
+  }
+  body.haunting-2 .crt-overlay {
+    background: linear-gradient(rgba(40, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.35) 50%);
+    background-size: 100% 3px;
+    animation: heavyGlitch 3.5s infinite;
+  }
+  body.haunting-2 .window-title {
+    background: linear-gradient(90deg, #4a0000, #900000) !important;
+  }
+  body.haunting-2 .glitch-text {
+    color: #990000; text-shadow: 1px 0 #ff0000, -1px 0 #00ffff;
+  }
+
+  @keyframes flicker {
+    0%, 96%, 100% { opacity: 1; }
+    97% { opacity: 0.4; }
+    98% { opacity: 0.9; }
+    99% { opacity: 0.3; }
+  }
+  @keyframes heavyGlitch {
+    0%, 92%, 100% { transform: translate(0, 0); }
+    93% { transform: translate(-2px, 1px); }
+    94% { transform: translate(2px, -1px); }
+    95% { transform: translate(-1px, 0); }
+  }
+
+  /* Win98 Bevels */
+  .bevel-out {
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-darker);
+    border-bottom: 2px solid var(--win-darker);
+    background: var(--win-bg);
+  }
+  .bevel-in {
+    border-top: 2px solid var(--win-darker);
+    border-left: 2px solid var(--win-darker);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+    background: #fff;
+  }
+  button {
+    border-top: 2px solid var(--win-light);
+    border-left: 2px solid var(--win-light);
+    border-right: 2px solid var(--win-darker);
+    border-bottom: 2px solid var(--win-darker);
+    background: var(--win-bg);
+    padding: 4px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:active {
+    border-top: 2px solid var(--win-darker);
+    border-left: 2px solid var(--win-darker);
+    border-right: 2px solid var(--win-light);
+    border-bottom: 2px solid var(--win-light);
+  }
+  button:disabled { color: #666; cursor: not-allowed; }
+
+  /* Boot Screen */
+  #boot-screen {
+    position: fixed; inset: 0; background: #050505; color: var(--crt-green);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 5000; padding: 20px; font-family: 'Courier New', monospace;
+  }
+  .boot-box {
+    width: 100%; max-width: 540px; border: 1px solid var(--crt-green);
+    padding: 20px; background: #0a0f0a; box-shadow: 0 0 20px rgba(51, 255, 51, 0.15);
+  }
+  .boot-box pre { margin: 0 0 14px; font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+  .boot-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .boot-input-row input {
+    flex: 1; background: #000; border: 1px solid var(--crt-green);
+    color: var(--crt-green); padding: 6px 8px; font-family: 'Courier New', monospace; font-size: 14px;
+  }
+  .boot-input-row button {
+    background: var(--crt-green); color: #000; border: none; font-weight: bold; padding: 6px 14px;
+  }
+  .progress-wrap {
+    width: 100%; height: 18px; border: 1px solid var(--crt-green); margin-top: 14px; display: none;
+  }
+  .progress-fill { height: 100%; width: 0%; background: var(--crt-green); transition: width 0.15s linear; }
+
+  /* Main Webmail Window */
+  #app { display: none; height: 100vh; flex-direction: column; background: #008080; padding: 6px; }
+  .main-window { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .window-title {
+    background: linear-gradient(90deg, var(--win-blue), var(--win-blue-light));
+    color: #fff; font-weight: bold; font-size: 13px; padding: 4px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .toolbar {
+    padding: 4px 6px; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid var(--win-dark);
+  }
+  .workspace { flex: 1; display: flex; overflow: hidden; gap: 4px; padding: 4px; }
+
+  /* Left Sidebar */
+  .sidebar { width: 230px; display: flex; flex-direction: column; gap: 6px; }
+  .folder-list { padding: 4px; }
+  .folder-item {
+    padding: 5px 8px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between;
+  }
+  .folder-item.active { background: var(--win-blue); color: #fff; font-weight: bold; }
+  .notebook { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .notebook-header {
+    background: #404040; color: #fff; font-size: 11px; font-weight: bold; padding: 4px 6px;
+    display: flex; justify-content: space-between;
+  }
+  .notebook-list { flex: 1; overflow-y: auto; padding: 6px; font-size: 11px; }
+  .clue-card {
+    border: 1px solid #999; background: #ffffe1; padding: 5px; margin-bottom: 6px;
+  }
+  .clue-card strong { display: block; color: #000080; margin-bottom: 2px; }
+
+  /* Right Content Area */
+  .content-area { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .email-list-pane { height: 185px; overflow-y: auto; }
+  table.mail-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.mail-table th {
+    background: var(--win-bg); border-bottom: 1px solid var(--win-dark);
+    border-right: 1px solid var(--win-dark); text-align: left; padding: 3px 6px; position: sticky; top: 0;
+  }
+  table.mail-table td { padding: 4px 6px; border-bottom: 1px solid #eee; cursor: pointer; }
+  table.mail-table tr.unread { font-weight: bold; }
+  table.mail-table tr.selected { background: var(--win-blue); color: #fff; }
+
+  /* Reading & Reply Pane */
+  .reading-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 8px; }
+  .mail-meta {
+    background: #f0f0f0; border: 1px solid #ccc; padding: 6px 8px; font-size: 12px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .raw-headers-box {
+    display: none; background: #111; color: #0f0; font-family: 'Courier New', monospace;
+    font-size: 11px; padding: 8px; margin-bottom: 8px; white-space: pre-wrap; max-height: 110px; overflow-y: auto;
+  }
+  .mail-body {
+    flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.5; padding: 6px;
+    white-space: pre-wrap; user-select: text;
+  }
+  .attachment-bar {
+    border-top: 1px dashed #999; padding-top: 6px; margin-top: 6px; display: flex; gap: 8px; align-items: center;
+  }
+  .ai-thread {
+    background: #f9f9f9; border-left: 3px solid #000080; padding: 6px 8px; margin-top: 8px; font-size: 12px;
+  }
+
+  /* Reply / Ghost Draft Composer */
+  .composer-box {
+    border-top: 2px solid var(--win-dark); padding-top: 6px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .composer-box textarea {
+    width: 100%; height: 54px; resize: none; font-size: 12px; padding: 4px;
+  }
+  .evidence-picker {
+    display: flex; flex-wrap: wrap; gap: 6px; background: #ffeaea; border: 1px solid #900; padding: 6px; font-size: 11px;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    height: 22px; display: flex; justify-content: space-between; align-items: center;
+    padding: 0 8px; font-size: 11px; border-top: 1px solid var(--win-dark);
+  }
+
+  /* Modal (Attachments & Endings) */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 4000;
+    justify-content: center; align-items: center; padding: 20px;
+  }
+  .modal-win { width: 100%; max-width: 480px; padding: 3px; }
+  .modal-body { padding: 14px; font-size: 13px; line-height: 1.5; background: #fff; max-height: 75vh; overflow-y: auto; }
+  .polaroid-frame {
+    background: #eee; border: 1px solid #999; padding: 10px 10px 24px; text-align: center; margin: 0 auto; width: 280px;
+  }
+  .polaroid-canvas { width: 256px; height: 192px; image-rendering: pixelated; border: 1px solid #333; }
+</style>
+</head>
+<body>
+<div class="crt-overlay"></div>
+
+<!-- BOOT SCREEN -->
+<div id="boot-screen">
+  <div class="boot-box">
+    <pre id="boot-log">HOLLOWBROOK ONLINE ISP - DRIVE RECOVERY UTILITY (1999-2026)
+> Mounting /dev/hda1 (Quantum Fireball 6.4GB)... OK
+> Scanning /var/spool/mail/...
+> 1 active mailbox found: mara.vance@hollowbrook.net
+> WARNING: Unsent queue locked since Oct 31 1999 23:40:12</pre>
+    <div id="login-form">
+      <label for="handle-input" style="font-size:12px;">Enter technician handle to mount inbox:</label>
+      <div class="boot-input-row">
+        <input id="handle-input" type="text" placeholder="guest" maxlength="20" />
+        <button id="mount-btn">MOUNT DRIVE</button>
+      </div>
+    </div>
+    <div id="dialup-status" style="display:none; font-size:12px; margin-top:10px;">
+      Dialing POP3 spooler at 14.4 kbps... Syncing 1999 packets...
+    </div>
+    <div class="progress-wrap" id="boot-progress-wrap">
+      <div class="progress-fill" id="boot-progress"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN RETRO WEBMAIL CLIENT -->
+<div id="app">
+  <div class="main-window bevel-out">
+    <div class="window-title">
+      <span id="window-title-text">Hollowbrook WebMail - mara.vance@hollowbrook.net</span>
+      <span id="haunting-badge" style="font-size:11px; background:#000; padding:1px 6px;">STATE: QUIET</span>
+    </div>
+
+    <div class="toolbar">
+      <button id="btn-sync">Check Mail</button>
+      <button id="btn-headers" disabled>View Raw Headers</button>
+      <button id="btn-reset" style="margin-left:auto;" title="Reset Demo (Ctrl+Shift+R)">Reset Demo</button>
+    </div>
+
+    <div class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <div class="sidebar">
+        <div class="folder-list bevel-in">
+          <div class="folder-item active" data-folder="inbox">
+            <span>Inbox</span> <span id="inbox-count">(4)</span>
+          </div>
+          <div class="folder-item" data-folder="drafts">
+            <span>Drafts</span> <span id="drafts-count">(0)</span>
+          </div>
+          <div class="folder-item" data-folder="sent">
+            <span>Sent</span> <span id="sent-count">(0)</span>
+          </div>
+        </div>
+
+        <div class="notebook bevel-in">
+          <div class="notebook-header">
+            <span>CLUE NOTEBOOK</span>
+            <span id="clue-counter">0/6</span>
+          </div>
+          <div class="notebook-list" id="notebook-list">
+            <div style="color:#666; font-style:italic;">Inspect attachments and raw headers to log evidence...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANE -->
+      <div class="content-area">
+        <div class="email-list-pane bevel-in">
+          <table class="mail-table">
+            <thead>
+              <tr>
+                <th style="width:28%;">From</th>
+                <th style="width:48%;">Subject</th>
+                <th style="width:24%;">Date</th>
+              </tr>
+            </thead>
+            <tbody id="email-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="reading-pane bevel-in" id="reading-pane">
+          <div style="color:#666; margin:auto;">Select a message to read.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="status-left">Connected: 14.4 kbps (Recovered Spool)</span>
+      <span id="status-right">User: mara.vance@hollowbrook.net</span>
+    </div>
+  </div>
+</div>
+
+<!-- ATTACHMENT & ENDING MODAL -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-win bevel-out">
+    <div class="window-title">
+      <span id="modal-title">Attachment Viewer</span>
+      <button id="modal-close" style="padding:0 6px; font-weight:bold;">X</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* --- RETRO MODEM & UI SOUND EFFECTS (Web Audio API) --- */
+const AudioFX = {
+  ctx: null,
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  },
+  playModem() {
+    this.init();
+    const now = this.ctx.currentTime;
+    const freqs = [1200, 2400, 1800, 980, 2100, 1450];
+    freqs.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = i % 2 === 0 ? 'square' : 'sawtooth';
+      osc.frequency.setValueAtTime(f, now + i * 0.16);
+      gain.gain.setValueAtTime(0.03, now + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (i + 1) * 0.16);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now + i * 0.16); osc.stop(now + (i + 1) * 0.16);
+    });
+  },
+  playGlitch() {
+    this.init();
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(95, this.ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(42, this.ctx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(); osc.stop(this.ctx.currentTime + 0.35);
+  }
+};
+
+/* --- GAME DATA --- */
+const CLUES_META = {
+  1: { title: 'Clue 1: Sticky Note ("DW = ROOT??")', source: "Nell's Polaroid", desc: "Mara suspected Dale Whitcomb had root access to user accounts." },
+  2: { title: 'Clue 2: Timestamp 23:47', source: "Dale's Memorial Header", desc: "Dale sent the 'tragic accident' email 28 minutes BEFORE the fire was reported at 00:15." },
+  3: { title: 'Clue 3: X-Filter: DW-BLOCK', source: "MAILER-DAEMON Header", desc: "Dale's mail server silently blocked Mara's emergency email to the police." },
+  4: { title: "Clue 4: Mara's Notes", source: "mara_notes.txt", desc: "Mara confirmed Dale used a master password to read and blackmail customers." },
+  5: { title: 'Clue 5: Keycard Lock at 23:40', source: "keycard_log.txt", desc: "User 'dwhitcomb' locked the server room exterior door at 23:40—trapping Mara inside." },
+  6: { title: "Clue 6: Mara's Unsent Plea", source: "Ghost Draft", desc: "'he locked the door. 23:40. i tried to send it. please send it.'" }
+};
+
+const EMAILS = [
+  {
+    id: 'e1', folder: 'inbox', from: 'sysop@hollowbrook.net',
+    subject: 'Mail server restored: 1 account recovered',
+    date: '10/31/1999 23:59',
+    rawHeaders: `Return-Path: <sysop@hollowbrook.net>\nReceived: from localhost (127.0.0.1)\nX-Recovery-Mode: Read-Only Spool\nTip: Inspect Raw Headers on suspicious messages to verify timestamps.`,
+    body: {
+      0: `Hollowbrook Online Mail Recovery Daemon\n----------------------------------------\n1 account recovered: mara.vance@hollowbrook.net\nStatus: Active.\n\n[SYSTEM TIP: Use "View Raw Headers" on any message to inspect routing metadata.]`,
+      1: `Hollowbrook Online Mail Recovery Daemon\n----------------------------------------\n1 account recovered: mara.vance@hollowbrook.net\nStatus: Active.\n\n[SYSTEM TIP: Use "View Raw Headers" on any message to inspect routing metadata.]`,
+      2: `Hollowbrook Online Mail Recovery Daemon\n----------------------------------------\n1 account recovered. 1 account trapped.\n\nSHE IS STILL IN THE SPOOL.`
+    }
+  },
+  {
+    id: 'e2', folder: 'inbox', from: 'nell.vance@freemail.net', character: 'nell',
+    subject: 'are you there??',
+    date: '11/01/1999 08:14',
+    rawHeaders: `From: nell.vance@freemail.net\nTo: mara.vance@hollowbrook.net\nDate: Mon, 1 Nov 1999 08:14:02 -0500\nX-Mailer: Netscape Communicator 4.7`,
+    body: {
+      0: `mara?\n\nplease tell me this is a mistake... dale called mom this morning and said there was a fire in the server room last night.\n\nyou were supposed to come over for dinner at 8. why didn't you come home?\n\ni'm attaching that polaroid i took at your desk last week. please write back. please.\n\n- nell`,
+      1: `mara?\n\nplease tell me this is a mistake... dale called mom this morning and said there was a fire in the server room last night.\n\nyou were supposed to come over for dinner at 8. why didn't you come home?\n\ni'm attaching that polaroid i took at your desk last week. please write back. please.\n\n- nell`,
+      2: `mara?\n\nplease tell me this is a mistake... dale called mom this morning and said there was a fire in the server room last night.\n\nyou were supposed to come over for dinner at 8. why didn't you come home?\n\ni'm attaching that polaroid i took at your desk last week. please write back. please.\n\n- nell`
+    },
+    attachment: { filename: 'polaroid.jpg', type: 'polaroid', grantsClue: 1 }
+  },
+  {
+    id: 'e3', folder: 'inbox', from: 'dwhitcomb@hollowbrook.net', character: 'dale',
+    subject: 'In memory of Mara',
+    date: '11/01/1999 00:15',
+    grantsHeaderClue: 2,
+    rawHeaders: `From: dwhitcomb@hollowbrook.net\nTo: all-users@hollowbrook.net\nSubject: In memory of Mara\nDate: Sun, 31 Oct 1999 23:47:11 -0500\nX-Note: Official fire department dispatch logged at 00:15:00`,
+    body: {
+      0: `Dear Hollowbrook Subscribers,\n\nIt is with a heavy heart that I share the news of a tragic accident in our server facility tonight. Faulty wiring sparked a sudden fire, and our beloved sysadmin Mara Vance did not make it out.\n\nServices will resume shortly. Please keep her family in your thoughts.\n\nBest,\nDale :)`,
+      1: `Dear Hollowbrook Subscribers,\n\nIt is with a heavy heart that I share the news of a tragic accident. Faulty wiring sparked a sudden fire, and our beloved sysadmin Mara Vance did not make it out.\n\nServices will resume shortly. Please keep her family in your thoughts.\n\nBest,\nDale :)`,
+      2: `Dear Hollowbrook Subscribers,\n\nIt is with a heavy heart that I share the news of a tragic accident. Faulty wiring sparked a sudden fire, and our beloved sysadmin Mara Vance did not make it out.\n\nBest,\nDale :)\n\nshe should never have read the logs.`
+    }
+  },
+  {
+    id: 'e4', folder: 'inbox', from: 'MAILER-DAEMON@hollowbrook.net',
+    subject: 'Undeliverable: URGENT, please read',
+    date: '10/31/1999 23:39',
+    grantsHeaderClue: 3,
+    rawHeaders: `From: MAILER-DAEMON@hollowbrook.net\nOriginal-Recipient: tips@hollowbrookpd.gov\nDate: Sun, 31 Oct 1999 23:39:04 -0500\nX-Filter: DW-BLOCK (Silent Drop Rule #01)\nStatus: 5.7.1 Delivery blocked by administrator policy`,
+    body: {
+      0: `--- UND2LIVERABLE MESSAGE BOUNCE ---\nYour message to tips@hollowbrookpd.gov could not be delivered.\n\n--- Original Message ---\nTo: tips@hollowbrookpd.gov\nFrom: mara.vance@hollowbrook.net\nSubject: URGENT, please read\n\nI work at Hollowbrook Online. Owner Dale Whitcomb is using a root master password to read private customer emails and extort local officials. I have the access logs—he's coming down the hall right now, please send a car to 412 Industrial—[CORRUPTED PACKET]`,
+      1: `--- UNDELIVERABLE MESSAGE BOUNCE ---\nYour message to tips@hollowbrookpd.gov could not be delivered.\n\n--- Original Message ---\nTo: tips@hollowbrookpd.gov\nFrom: mara.vance@hollowbrook.net\nSubject: URGENT, please read\n\nI work at Hollowbrook Online. Owner Dale Whitcomb is using a root master password to read private customer emails and extort local officials. I have the access logs—he's coming down the hall right now, please send a car to 412 Industrial—[CORRUPTED PACKET]`,
+      2: `--- UNDELIVERABLE MESSAGE BOUNCE ---\nYour message to tips@hollowbrookpd.gov could not be delivered.\n\nI TRIED TO SEND IT. HE BLOCKED THE PORT. HELP ME.`
+    }
+  },
+  {
+    id: 'e5', folder: 'inbox', from: 'nell.vance@freemail.net', character: 'nell',
+    subject: 'i found her notes',
+    date: '11/01/1999 09:02',
+    rawHeaders: `From: nell.vance@freemail.net\nTo: mara.vance@hollowbrook.net\nDate: Mon, 1 Nov 1999 09:02:44 -0500`,
+    body: {
+      0: `i went into mara's bedroom and checked her desk drawer... i found a notebook she hid under her textbooks.\n\ni typed up the last page for you. if someone is really on her computer right now, please look at this.\n\n- nell`,
+      1: `i went into mara's bedroom and checked her desk drawer... i found a notebook she hid under her textbooks.\n\ni typed up the last page for you. if someone is really on her computer right now, please look at this.\n\n- nell`,
+      2: `i went into mara's bedroom and checked her desk drawer... i found a notebook she hid under her textbooks.\n\ni typed up the last page for you. if someone is really on her computer right now, please look at this.\n\n- nell`
+    },
+    attachment: {
+      filename: 'mara_notes.txt', type: 'text', grantsClue: 4,
+      text: `OCT 30, 1999 - 11:15 PM\n\nI wasn't imagining it. D has a master pw. He's been dumping customer mail spools every night and blackmailing half the town council.\n\nIf I confront him, he'll wipe the drives. Going to email the police before Halloween ends and hand over the backup tape.`
+    }
+  },
+  {
+    id: 'e6', folder: 'inbox', from: 'dwhitcomb@hollowbrook.net', character: 'dale',
+    subject: 'Who is this?',
+    date: '11/01/1999 09:15',
+    rawHeaders: `From: dwhitcomb@hollowbrook.net\nTo: mara.vance@hollowbrook.net\nX-Originating-IP: 10.0.0.2 (Admin Console)`,
+    body: {
+      0: `Hello there,\n\nI noticed activity on Mara's terminal. This account was closed following last night's tragedy. Please delete the local spool and log off immediately, for the family's sake.\n\nBest,\nDale :)`,
+      1: `Hello there,\n\nI noticed activity on Mara's terminal. This account was closed following last night's tragedy. Please delete the local spool and log off immediately, for the family's sake.\n\nBest,\nDale :)`,
+      2: `Hello there,\n\nI noticed activity on Mara's terminal. This account was closed. Delete it. Now.\n\nBest,\nDale :)`
+    }
+  },
+  {
+    id: 'e7', folder: 'inbox', from: 'backup@hollowbrook.net',
+    subject: 'Nightly backup 10/31/1999',
+    date: '10/31/1999 23:55',
+    rawHeaders: `From: backup@hollowbrook.net\nTo: admin-archive@hollowbrook.net\nCC: mara.vance@hollowbrook.net\nX-Auto-Cron: nightly-facility-audit`,
+    body: {
+      0: `Automated Facility & Access Audit - Oct 31, 1999\nAttached: keycard_log.txt\n\n[Note: Recipient list updated by admin session dwhitcomb]`,
+      1: `Automated Facility & Access Audit - Oct 31, 1999\nAttached: keycard_log.txt\n\n[Note: Recipient list updated by admin session dwhitcomb]`,
+      2: `Automated Facility & Access Audit - Oct 31, 1999\nAttached: keycard_log.txt\n\nHE LOCKED HER IN.`
+    },
+    attachment: {
+      filename: 'keycard_log.txt', type: 'text', grantsClue: 5,
+      text: `HOLLOWBROOK FACILITY ACCESS LOG - 10/31/1999\n--------------------------------------------\n22:14:09  SERVER_ROOM  ENTRY      user=mvance\n23:38:51  HALLWAY_B    ENTRY      user=dwhitcomb\n23:40:12  SERVER_ROOM  LOCK (ext) user=dwhitcomb\n23:40:18  SERVER_ROOM  BADGE_DENY user=mvance (OVERRIDE ACTIVE)\n23:40:25  SERVER_ROOM  BADGE_DENY user=mvance (OVERRIDE ACTIVE)`
+    }
+  },
+  {
+    id: 'e8', folder: 'drafts', from: 'mara.vance@hollowbrook.net', isGhostDraft: true,
+    subject: '(no subject)',
+    date: '10/31/1999 23:41',
+    rawHeaders: `To: tips@hollowbrookpd.gov\nX-Draft-Origin: /dev/mem/ghost_spool\nStatus: UNSENT`,
+    body: {
+      0: `he locked the door. 23:40. i tried to send it. please send it.`,
+      1: `he locked the door. 23:40. i tried to send it. please send it.`,
+      2: `he locked the door. 23:40. i tried to send it. please send it.`
+    }
+  }
+];
+
+/* --- GAME STATE --- */
+const state = {
+  playerHandle: 'guest',
+  hauntingLevel: 0,
+  folder: 'inbox',
+  selectedId: 'e2',
+  showHeaders: false,
+  unlockedEmails: new Set(['e1', 'e2', 'e3']),
+  readEmails: new Set(),
+  clues: new Set(),
+  attachedClues: new Set(),
+  aiReplies: {}, // emailId -> array of { sender, text }
+  gameOver: false
+};
+
+/* --- INITIALIZATION & BOOT --- */
+document.getElementById('mount-btn').addEventListener('click', startBoot);
+document.getElementById('handle-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startBoot();
+});
+
+function startBoot() {
+  const raw = document.getElementById('handle-input').value.trim();
+  state.playerHandle = raw || 'guest';
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('dialup-status').style.display = 'block';
+  document.getElementById('boot-progress-wrap').style.display = 'block';
+  AudioFX.playModem();
+
+  let pct = 0;
+  const bar = document.getElementById('boot-progress');
+  const timer = setInterval(() => {
+    pct += 14;
+    bar.style.width = Math.min(pct, 100) + '%';
+    if (pct >= 100) {
+      clearInterval(timer);
+      document.getElementById('boot-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      document.getElementById('status-right').textContent = `Tech: ${state.playerHandle} | mara.vance@hollowbrook.net`;
+      renderAll();
+    }
+  }, 220);
+}
+
+/* --- CORE STATE & CLUE ENGINE --- */
+function unlockClue(id) {
+  if (!id || state.clues.has(id)) return;
+  state.clues.add(id);
+  checkHauntingEscalation();
+  renderNotebook();
+  if (state.selectedId === 'e8') renderReadingPane();
+}
+
+function spawnEmail(id, delayMs = 2500) {
+  if (state.unlockedEmails.has(id)) return;
+  document.getElementById('status-left').textContent = 'Receiving 1 new message (14.4 kbps)...';
+  setTimeout(() => {
+    state.unlockedEmails.add(id);
+    AudioFX.playModem();
+    document.getElementById('status-left').textContent = 'Connected: 14.4 kbps (Recovered Spool)';
+    renderAll();
+  }, delayMs);
+}
+
+function setHauntingLevel(lvl) {
+  if (lvl <= state.hauntingLevel) return;
+  state.hauntingLevel = lvl;
+  document.body.className = `haunting-${lvl}`;
+  const badge = document.getElementById('haunting-badge');
+  badge.textContent = lvl === 1 ? 'STATE: STIRRING' : 'STATE: POSSESSED';
+  AudioFX.playGlitch();
+
+  if (lvl === 2) {
+    state.unlockedEmails.add('e8'); // Ghost draft appears
+  }
+  renderAll();
+}
+
+function checkHauntingEscalation() {
+  // Trigger Haunting Level 2 when Clue 2 (23:47 header) and Clue 5 (keycard log) are both found
+  if (state.clues.has(2) && state.clues.has(5) && state.hauntingLevel < 2) {
+    setHauntingLevel(2);
+  }
+}
+
+/* --- AI INTENT CLASSIFIER & REPLY BRANCHING --- */
+function classifyReply(character, text) {
+  const t = text.toLowerCase();
+  if (character === 'nell') {
+    if (t.includes('mara') && (t.includes("i'm mara") || t.includes('im mara') || t.includes('this is mara') || t.includes('it is me'))) {
+      return {
+        intent: 'PRETENDS_MARA',
+        reply: "...mara never called me 'nell' like that. who are you? whatever—i found her notebook in her room, i'm sending it now."
+      };
+    }
+    if (t.includes('not mara') || t.includes('found') || t.includes('server') || t.includes('who are you') || t.includes('stranger') || t.includes('tech')) {
+      return {
+        intent: 'HONEST',
+        reply: "wait... you're not mara? how are you in her inbox?? please, if you're on her work computer, i just found her hidden notes—sending them now."
+      };
+    }
+    if (t.includes('dale') || t.includes('fire') || t.includes('what happened') || t.includes('police') || t.includes('notes')) {
+      return {
+        intent: 'ASKS_INFO',
+        reply: "dale told mom it was faulty wiring, but mara was terrified of him last week. i searched her desk and found her notes—sending them over."
+      };
+    }
+    return {
+      intent: 'OFF_TOPIC',
+      reply: "i don't understand what you mean... please, do you know what happened to mara or what dale was doing?"
+    };
+  }
+
+  if (character === 'dale') {
+    if (t.includes('kill') || t.includes('murder') || t.includes('arson') || t.includes('police') || t.includes('locked') || t.includes('blackmail') || t.includes('23:40') || t.includes('23:47')) {
+      return { intent: 'ACCUSES', reply: "I'm afraid I can't let that happen. Best, Dale :)" };
+    }
+    if (t.includes('delete') || t.includes('ok') || t.includes('sure') || t.includes('sorry') || t.includes('mistake') || t.includes('accident') || t.includes('will do')) {
+      return {
+        intent: 'PLAYS_DUMB',
+        reply: "Thank you so much for understanding during this difficult time! Closing out the nightly archive now. Best, Dale :)"
+      };
+    }
+    if (t.includes('why') || t.includes('how') || t.includes('fire') || t.includes('mara') || t.includes('who') || t.includes('?')) {
+      return {
+        intent: 'ASKS_QUESTIONS',
+        reply: "There is nothing left to investigate—the fire marshal already ruled it an electrical fault. Log off now. Best, Dale :)"
+      };
+    }
+    return {
+      intent: 'OFF_TOPIC',
+      reply: "Please refrain from replying to administrative notices and delete the local cache. Best, Dale :)"
+    };
+  }
+}
+
+function handleSendReply(email) {
+  const input = document.getElementById('reply-input');
+  const text = input.value.trim();
+  if (!text || state.gameOver) return;
+
+  if (!state.aiReplies[email.id]) state.aiReplies[email.id] = [];
+  state.aiReplies[email.id].push({ sender: `You (${state.playerHandle})`, text });
+
+  // First reply triggers Haunting Level 1 + MAILER-DAEMON + Dale's inquiry
+  if (state.hauntingLevel === 0) {
+    setHauntingLevel(1);
+    spawnEmail('e4', 1800);
+    spawnEmail('e6', 3500);
+  }
+
+  const res = classifyReply(email.character, text);
+  setTimeout(() => {
+    state.aiReplies[email.id].push({
+      sender: email.character === 'nell' ? 'Nell Vance' : 'Dale Whitcomb',
+      text: res.reply
+    });
+
+    if (email.character === 'nell' && res.intent !== 'OFF_TOPIC') {
+      spawnEmail('e5', 2200);
+    } else if (email.character === 'dale') {
+      if (res.intent === 'ACCUSES') {
+        triggerEndingB();
+        return;
+      } else if (res.intent === 'PLAYS_DUMB') {
+        spawnEmail('e7', 2200);
+      } else if (res.intent === 'ASKS_QUESTIONS') {
+        setHauntingLevel(Math.min(2, state.hauntingLevel + 1));
+      }
+    }
+    renderReadingPane();
+  }, 600);
+
+  input.value = '';
+  renderReadingPane();
+}
+
+/* --- GHOST DRAFT & ENDINGS --- */
+function handleSendGhostDraft() {
+  const hasMinCount = state.attachedClues.size >= 3;
+  const hasKeyProof = state.attachedClues.has(2) || state.attachedClues.has(5);
+
+  if (hasMinCount && hasKeyProof) {
+    triggerEndingA();
+  } else {
+    triggerEndingB();
+  }
+}
+
+function triggerEndingA() {
+  state.gameOver = true;
+  AudioFX.playModem();
+  document.body.className = '';
+  document.getElementById('haunting-badge').textContent = 'STATE: DELIVERED';
+  showModal('ENDING A: DELIVERED (100% SENT)', `
+    <div style="font-family:'Courier New',monospace; background:#000; color:#33ff33; padding:12px; margin-bottom:10px;">
+      > Dialing tips@hollowbrookpd.gov... 100%<br/>
+      > Bypassed X-Filter: DW-BLOCK<br/>
+      > ${state.attachedClues.size} evidence attachments verified.<br/>
+      > MESSAGE DELIVERED.
+    </div>
+    <p>The CRT static fades. Every mutated email in the spool reverts to normal.</p>
+    <p>One final packet arrives from <strong>mara.vance@hollowbrook.net</strong> before the connection closes forever:</p>
+    <blockquote style="border-left:3px solid #000080; padding-left:10px; font-style:italic;">
+      "thank you. tell nell i'm sorry i was late for dinner."
+    </blockquote>
+    <button onclick="location.reload()" style="margin-top:10px;">Play Again</button>
+  `);
+}
+
+function triggerEndingB() {
+  state.gameOver = true;
+  AudioFX.playGlitch();
+  document.getElementById('window-title-text').textContent = `Hollowbrook WebMail - ${state.playerHandle}@hollowbrook.net`;
+  document.getElementById('status-right').textContent = `ACCOUNT TRAPPED: ${state.playerHandle}@hollowbrook.net`;
+
+  showModal('ENDING B: RETURN TO SENDER', `
+    <div style="font-family:'Courier New',monospace; background:#200; color:#ff4444; padding:12px; margin-bottom:10px;">
+      > MAILER-DAEMON: Delivery failed.<br/>
+      > Dale Whitcomb: "I'm afraid I can't let that happen. Best, Dale :)"<br/>
+      > Overwriting mailbox owner: mara.vance -> <strong>${state.playerHandle}</strong><br/>
+      > THIS ACCOUNT HAS BEEN PERMANENTLY DISABLED.
+    </div>
+    <p>Your Sent folder bounces back one message at a time. The spool locks behind you.</p>
+    <p><strong>You are the new dead letter.</strong></p>
+    <button onclick="location.reload()" style="margin-top:10px;">Reboot Drive</button>
+  `);
+}
+
+/* --- POLAROID CANVAS GENERATOR --- */
+function drawPolaroid(canvas, haunted) {
+  const ctx = canvas.getContext('2d');
+  // Dim retro server room background
+  ctx.fillStyle = haunted ? '#240808' : '#1a2634';
+  ctx.fillRect(0, 0, 256, 192);
+
+  // CRT Monitor on desk
+  ctx.fillStyle = '#8c8c8c';
+  ctx.fillRect(25, 65, 85, 68);
+  ctx.fillStyle = haunted ? '#700' : '#1f4e3d';
+  ctx.fillRect(32, 72, 71, 52);
+
+  // Sticky note on monitor: DW = ROOT??
+  ctx.fillStyle = '#ffee55';
+  ctx.fillRect(82, 108, 44, 24);
+  ctx.fillStyle = '#000';
+  ctx.font = 'bold 8px Courier New';
+  ctx.fillText('DW =', 86, 117);
+  ctx.fillText('ROOT??', 86, 127);
+
+  // Mara silhouette
+  ctx.fillStyle = '#111';
+  ctx.beginPath();
+  ctx.arc(172, 82, 24, 0, Math.PI * 2); // head
+  ctx.fill();
+  ctx.fillRect(142, 108, 60, 84); // shoulders
+
+  if (haunted) {
+    // Haunting Level 2: Mara turns and stares directly at the camera
+    ctx.fillStyle = '#d8c8b8';
+    ctx.beginPath();
+    ctx.arc(172, 84, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.fillRect(163, 79, 5, 5);
+    ctx.fillRect(176, 79, 5, 5);
+    ctx.fillStyle = '#f00';
+    ctx.fillRect(165, 81, 2, 2);
+    ctx.fillRect(178, 81, 2, 2);
+  }
+
+  // Scanline grain
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let y = 0; y < 192; y += 3) ctx.fillRect(0, y, 256, 1);
+}
+
+/* --- UI RENDERING --- */
+function renderAll() {
+  renderSidebar();
+  renderEmailList();
+  renderReadingPane();
+  renderNotebook();
+}
+
+function renderSidebar() {
+  const visible = EMAILS.filter(e => state.unlockedEmails.has(e.id));
+  const inboxEmails = visible.filter(e => e.folder === 'inbox');
+  const draftEmails = visible.filter(e => e.folder === 'drafts');
+  // Level 0 quirk: unread count is off by +1
+  const unreadBonus = state.hauntingLevel === 0 ? 1 : 0;
+  const unreadInbox = inboxEmails.filter(e => !state.readEmails.has(e.id)).length + unreadBonus;
+
+  document.getElementById('inbox-count').textContent = `(${unreadInbox})`;
+  document.getElementById('drafts-count').textContent = `(${draftEmails.length})`;
+
+  document.querySelectorAll('.folder-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.folder === state.folder);
+  });
+}
+
+function renderEmailList() {
+  const tbody = document.getElementById('email-tbody');
+  tbody.innerHTML = '';
+  const list = EMAILS.filter(e => state.unlockedEmails.has(e.id) && e.folder === state.folder);
+
+  list.forEach(email => {
+    const tr = document.createElement('tr');
+    if (!state.readEmails.has(email.id)) tr.classList.add('unread');
+    if (state.selectedId === email.id) tr.classList.add('selected');
+    tr.innerHTML = `
+      <td>${email.from}</td>
+      <td>${email.subject}</td>
+      <td>${email.date}</td>
+    `;
+    tr.onclick = () => {
+      state.selectedId = email.id;
+      state.readEmails.add(email.id);
+      state.showHeaders = false;
+      if (email.isGhostDraft) unlockClue(6);
+      renderAll();
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+function renderReadingPane() {
+  const pane = document.getElementById('reading-pane');
+  const email = EMAILS.find(e => e.id === state.selectedId && state.unlockedEmails.has(e.id));
+  const hdrBtn = document.getElementById('btn-headers');
+
+  if (!email) {
+    hdrBtn.disabled = true;
+    pane.innerHTML = `<div style="color:#666; margin:auto;">No message selected in ${state.folder}.</div>`;
+    return;
+  }
+
+  hdrBtn.disabled = false;
+  state.readEmails.add(email.id);
+
+  const bodyText = email.body[state.hauntingLevel] || email.body[0];
+  const replies = state.aiReplies[email.id] || [];
+
+  let attachmentHtml = '';
+  if (email.attachment) {
+    attachmentHtml = `
+      <div class="attachment-bar">
+        <strong>Attachment:</strong>
+        <button id="open-att-btn">📎 ${email.attachment.filename}</button>
+      </div>
+    `;
+  }
+
+  let repliesHtml = replies.map(r => `
+    <div class="ai-thread">
+      <strong>${r.sender}:</strong> ${r.text}
+    </div>
+  `).join('');
+
+  let composerHtml = '';
+  if (email.isGhostDraft) {
+    const clueCheckboxes = Array.from(state.clues).map(cid => {
+      const checked = state.attachedClues.has(cid) ? 'checked' : '';
+      return `<label style="cursor:pointer;"><input type="checkbox" class="clue-chk" value="${cid}" ${checked}/> ${CLUES_META[cid].title}</label>`;
+    }).join('');
+
+    composerHtml = `
+      <div class="composer-box">
+        <div style="font-size:11px; font-weight:bold; color:#900;">
+          ATTACH EVIDENCE TO POLICE REPORT (${state.attachedClues.size}/6 attached — minimum 3 required):
+        </div>
+        <div class="evidence-picker">
+          ${clueCheckboxes || '<span>No clues logged yet. Inspect attachments and raw headers first!</span>'}
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+          <button id="send-ghost-btn" style="font-weight:bold; background:#900; color:#fff;">SEND TO POLICE (tips@hollowbrookpd.gov)</button>
+        </div>
+      </div>
+    `;
+  } else if (email.character) {
+    composerHtml = `
+      <div class="composer-box">
+        <textarea id="reply-input" placeholder="Write a reply to ${email.from}..."></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:#555;">Replying advances server activity</span>
+          <button id="send-reply-btn">Send Reply</button>
+        </div>
+      </div>
+    `;
+  }
+
+  pane.innerHTML = `
+    <div class="mail-meta">
+      <div>
+        <div><strong>From:</strong> ${email.from}</div>
+        <div><strong>Subject:</strong> ${email.subject}</div>
+      </div>
+      <div style="font-size:11px; color:#555;">${email.date}</div>
+    </div>
+    <div class="raw-headers-box" id="raw-headers-box" style="display:${state.showHeaders ? 'block' : 'none'};">${email.rawHeaders}</div>
+    <div class="mail-body ${state.hauntingLevel === 2 ? 'glitch-text' : ''}">${bodyText}${repliesHtml}</div>
+    ${attachmentHtml}
+    ${composerHtml}
+  `;
+
+  if (email.attachment) {
+    document.getElementById('open-att-btn').onclick = () => openAttachment(email.attachment);
+  }
+  if (email.character) {
+    document.getElementById('send-reply-btn').onclick = () => handleSendReply(email);
+  }
+  if (email.isGhostDraft) {
+    document.querySelectorAll('.clue-chk').forEach(chk => {
+      chk.onchange = e => {
+        const id = Number(e.target.value);
+        if (e.target.checked) state.attachedClues.add(id);
+        else state.attachedClues.delete(id);
+        renderReadingPane();
+      };
+    });
+    document.getElementById('send-ghost-btn').onclick = handleSendGhostDraft;
+  }
+}
+
+function renderNotebook() {
+  document.getElementById('clue-counter').textContent = `${state.clues.size}/6`;
+  const list = document.getElementById('notebook-list');
+  if (state.clues.size === 0) return;
+
+  list.innerHTML = Array.from(state.clues).sort().map(id => `
+    <div class="clue-card">
+      <strong>${CLUES_META[id].title}</strong>
+      <div>${CLUES_META[id].desc}</div>
+    </div>
+  `).join('');
+}
+
+function openAttachment(att) {
+  unlockClue(att.grantsClue);
+  if (att.type === 'polaroid') {
+    showModal('polaroid.jpg - Image Viewer', `
+      <div class="polaroid-frame">
+        <canvas id="polaroid-cvs" width="256" height="192" class="polaroid-canvas"></canvas>
+        <div style="font-family:'Courier New',monospace; font-size:12px; margin-top:8px;">
+          ${state.hauntingLevel === 2 ? 'SHE SEES YOU.' : 'Mara at desk - Oct 24, 1999'}
+        </div>
+      </div>
+    `);
+    drawPolaroid(document.getElementById('polaroid-cvs'), state.hauntingLevel === 2);
+  } else {
+    showModal(att.filename, `<pre style="white-space:pre-wrap; font-family:'Courier New',monospace; font-size:12px;">${att.text}</pre>`);
+  }
+}
+
+function showModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-backdrop').style.display = 'flex';
+}
+
+/* --- TOOLBAR & NAVIGATION LISTENERS --- */
+document.getElementById('modal-close').onclick = () => {
+  document.getElementById('modal-backdrop').style.display = 'none';
+};
+
+document.getElementById('btn-headers').onclick = () => {
+  const email = EMAILS.find(e => e.id === state.selectedId);
+  if (!email) return;
+  state.showHeaders = !state.showHeaders;
+  if (state.showHeaders && email.grantsHeaderClue) {
+    unlockClue(email.grantsHeaderClue);
+    // Opening Clue 3 (MAILER-DAEMON header) can also reveal backup email if not yet spawned
+    if (email.grantsHeaderClue === 3) spawnEmail('e7', 2500);
+  }
+  renderReadingPane();
+};
+
+document.getElementById('btn-sync').onclick = () => {
+  AudioFX.playModem();
+  document.getElementById('status-left').textContent = 'Syncing spool... No new packets.';
+  setTimeout(() => {
+    document.getElementById('status-left').textContent = 'Connected: 14.4 kbps (Recovered Spool)';
+  }, 1500);
+};
+
+document.querySelectorAll('.folder-item').forEach(el => {
+  el.onclick = () => {
+    state.folder = el.dataset.folder;
+    const firstInFolder = EMAILS.find(e => state.unlockedEmails.has(e.id) && e.folder === state.folder);
+    state.selectedId = firstInFolder ? firstInFolder.id : null;
+    renderAll();
+  };
+});
+
+document.getElementById('btn-reset').onclick = () => location.reload();
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'r') {
+    e.preventDefault();
+    location.reload();
+  }
+});
+</script>
+</body>
+</html>
