@@ -134,6 +134,117 @@ textarea:focus {
   outline: none;
 }
 
+/* --- Login / boot screen ----------------------------------- */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  background: #050505;
+  color: var(--crt-green);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: var(--font-mono);
+  z-index: 100; /* below CRT overlay (9999) */
+}
+
+.login-box {
+  width: 100%;
+  max-width: 560px;
+  border: 1px solid var(--crt-green);
+  padding: 20px;
+  background: #0a0f0a;
+  box-shadow: 0 0 20px rgba(51, 255, 51, 0.12);
+}
+
+.boot-log {
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin-bottom: 16px;
+  user-select: text;
+}
+
+.login-form {
+  margin-top: 4px;
+}
+
+.login-label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.login-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.login-input {
+  flex: 1;
+  background: #000;
+  border: 1px solid var(--crt-green);
+  color: var(--crt-green);
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  /* Override global bevel-in styles */
+  border-top:    1px solid var(--crt-green);
+  border-left:   1px solid var(--crt-green);
+  border-right:  1px solid var(--crt-green);
+  border-bottom: 1px solid var(--crt-green);
+}
+
+.login-input:focus {
+  outline: none;
+  box-shadow: 0 0 4px rgba(51, 255, 51, 0.5);
+}
+
+.login-btn {
+  background: var(--crt-green);
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: bold;
+  padding: 6px 14px;
+  /* Override global Win98 bevel on login screen */
+  border: none;
+  cursor: pointer;
+}
+
+.login-btn:active {
+  /* Invert on press — same visual cue without Win98 bevel */
+  background: #1a8a1a;
+  border: none;
+}
+
+/* Dial-up sync bar */
+.dialup-status {
+  margin-top: 12px;
+}
+
+.dialup-text {
+  font-size: 12px;
+  margin-bottom: 10px;
+  color: var(--crt-green);
+}
+
+.dialup-progress-wrap {
+  width: 100%;
+  height: 18px;
+  border: 1px solid var(--crt-green);
+  background: #000;
+}
+
+.dialup-progress-fill {
+  height: 100%;
+  background: var(--crt-green);
+  transition: width 0.12s linear;
+}
+
 /* --- CRT scanline overlay ---------------------------------- */
 /*
   Applied as a fixed pseudo-element on <body>.

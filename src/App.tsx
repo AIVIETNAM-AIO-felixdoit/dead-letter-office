@@ -1,14 +1,19 @@
 import './index.css'
 import './effects/glitch.css'
+import { useGame } from './game/store'
+import { LoginScreen } from './components/LoginScreen'
+import { MailClient } from './components/MailClient'
 
 export default function App() {
+  const { state } = useGame()
+
   return (
-    <>
-      {/* CRT scanline overlay — always present, haunting classes animate it */}
+    // haunting-{n} class here drives the glitch.css animations on .crt-overlay
+    <div className={`app-root haunting-${state.hauntingLevel}`} style={{ height: '100%' }}>
+      {/* CRT scanline overlay — always present */}
       <div className="crt-overlay" aria-hidden="true" />
-      <div className="app-placeholder" style={{ color: '#33ff33', fontFamily: 'Courier New', padding: '2rem' }}>
-        Dead Letter Office
-      </div>
-    </>
+
+      {state.booted ? <MailClient /> : <LoginScreen />}
+    </div>
   )
 }
