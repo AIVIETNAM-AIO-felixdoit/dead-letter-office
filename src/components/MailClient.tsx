@@ -12,6 +12,8 @@ import { useEffect, useState } from 'react'
 import { useGame } from '../game/store'
 import { useAudio } from '../effects/useAudio'
 import { Sidebar } from './Sidebar'
+import { EmailList } from './EmailList'
+import { MessageView } from './MessageView'
 
 // Badge text for the haunting-level indicator in the title bar
 const HAUNTING_LABEL: Record<0 | 1 | 2, string> = {
@@ -116,13 +118,13 @@ export function MailClient() {
       <div className="workspace">
         <Sidebar />
 
-        {/* Content area: EmailList + MessageView added in T-6 */}
-        <div className="content-area bevel-in">
-          <div className="content-placeholder">
-            {/* TODO: T-6 — EmailList and MessageView */}
-            <span style={{ color: '#666', fontSize: '12px' }}>
-              Select a folder to view messages.
-            </span>
+        {/* Content area: email list (top) + message view (bottom) */}
+        <div className="content-area">
+          <div className="email-list-pane bevel-in">
+            <EmailList />
+          </div>
+          <div className="reading-pane bevel-in">
+            <MessageView />
           </div>
         </div>
       </div>
