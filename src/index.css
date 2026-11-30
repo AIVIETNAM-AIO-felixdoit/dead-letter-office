@@ -871,3 +871,187 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --- Ghost draft composer ---------------------------------- */
+.ghost-composer {
+  margin: 8px;
+  padding: 6px 8px 8px;
+  border: 2px groove var(--win-light);
+  font-size: 12px;
+}
+
+.ghost-legend {
+  font-weight: bold;
+  padding: 0 4px;
+}
+
+.ghost-to,
+.ghost-empty {
+  margin: 2px 0 6px;
+}
+
+.ghost-empty {
+  font-style: italic;
+  color: #666;
+}
+
+.ghost-clue-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.ghost-clue-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0;
+}
+
+.ghost-actions {
+  text-align: right;
+}
+
+.ghost-send-btn {
+  font-weight: bold;
+}
+
+/* --- Ending overlays --------------------------------------- */
+.ending-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050505;
+  font-family: var(--font-mono);
+  outline: none;
+}
+
+.ending-screen--a {
+  color: var(--crt-green);
+}
+
+.ending-screen--b {
+  color: #ff5555;
+  background: #1a0000;
+}
+
+.ending-terminal {
+  width: min(640px, 92vw);
+  padding: 20px;
+  line-height: 1.6;
+}
+
+.ending-title {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.ending-headline {
+  margin: 16px 0 8px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.ending-message {
+  margin: 8px 0;
+}
+
+.ending-dim {
+  opacity: 0.6;
+}
+
+.ending-body {
+  min-height: 120px;
+}
+
+.ending-btn {
+  margin-top: 16px;
+  padding: 6px 16px;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.ending-btn:hover {
+  background: currentColor;
+}
+
+.ending-btn:hover,
+.ending-btn:focus-visible {
+  color: #000;
+}
+
+.ending-btn:focus-visible {
+  background: currentColor;
+  outline: 2px dotted currentColor;
+  outline-offset: 3px;
+}
+
+.ending-screen--b .ending-btn:hover,
+.ending-screen--b .ending-btn:focus-visible {
+  color: #1a0000;
+}
+
+/* Ending B: dark-red mail window chrome */
+.ending-window {
+  width: min(720px, 94vw);
+  border: 2px solid #660000;
+  background: #1a0000;
+}
+
+.ending-window .window-title {
+  background: linear-gradient(90deg, #4a0000, #900000);
+}
+
+.ending-window .status-bar {
+  background: #330000;
+  color: #ff8888;
+  border-top: 1px solid #660000;
+}
+
+.ending-reply {
+  margin: 0 0 12px;
+}
+
+.ending-sent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 60px;
+}
+
+.ending-sent-item {
+  padding: 2px 0;
+  animation: bounceIn 0.5s ease-out;
+}
+
+.ending-sent-bounce {
+  background: #660000;
+  color: #fff;
+  padding: 0 4px;
+}
+
+@keyframes bounceIn {
+  0%   { transform: translateY(-14px); opacity: 0; }
+  60%  { transform: translateY(4px);   opacity: 1; }
+  100% { transform: translateY(0);     opacity: 1; }
+}
+
+/* Ending A: green dial-up bar on a black terminal */
+.ending-screen--a .dialup-progress-wrap {
+  border-color: var(--crt-green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No movement: items just appear */
+  .ending-sent-item {
+    animation: none;
+  }
+}
