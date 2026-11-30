@@ -15,7 +15,7 @@ export function ClueNotebook() {
     <div className="clue-notebook bevel-in">
       <div className="notebook-header">
         <span>CLUE NOTEBOOK</span>
-        <span className="clue-counter" aria-label={`${found.length} of 6 clues found`}>
+        <span className="clue-counter" role="img" aria-label={`${found.length} of 6 clues found`}>
           {found.length}/6
         </span>
       </div>

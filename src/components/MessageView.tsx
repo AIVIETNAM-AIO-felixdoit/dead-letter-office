@@ -38,7 +38,7 @@ function renderBody(text: string): React.ReactNode[] {
 function ReplyThreadView({ threads }: { threads: ReplyThread[] }) {
   if (threads.length === 0) return null
   return (
-    <div className="reply-thread" aria-label="Reply thread">
+    <div className="reply-thread" role="log" aria-label="Reply thread">
       {threads.map((entry, i) => (
         <div
           key={i}

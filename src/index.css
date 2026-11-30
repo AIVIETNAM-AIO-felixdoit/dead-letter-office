@@ -848,3 +848,26 @@ textarea:focus {
   );
   background-size: 100% 3px;
 }
+
+/* --- Accessibility: visible keyboard focus ----------------- */
+input[type='text']:focus-visible,
+textarea:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: 1px;
+}
+
+.login-input:focus-visible,
+.login-btn:focus-visible {
+  outline: 1px dotted var(--crt-green);
+  outline-offset: 2px;
+}
+
+/* --- Reduced motion: no animated width/position changes ----- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

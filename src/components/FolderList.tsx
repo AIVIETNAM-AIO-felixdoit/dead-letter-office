@@ -74,7 +74,12 @@ function FolderItem({ label, badge, active, onClick }: FolderItemProps) {
     <div
       className={`folder-item${active ? ' folder-item--active' : ''}`}
       onClick={onClick}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick() }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault() // stop Space from scrolling the page
+          onClick()
+        }
+      }}
       role="button"
       tabIndex={0}
       aria-pressed={active}

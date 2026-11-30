@@ -11,7 +11,7 @@ interface RawHeadersProps {
 
 export function RawHeaders({ headers }: RawHeadersProps) {
   return (
-    <div className="raw-headers-panel" aria-label="Raw email headers">
+    <div className="raw-headers-panel" role="region" aria-label="Raw email headers">
       <pre className="raw-headers-pre">{headers}</pre>
     </div>
   )

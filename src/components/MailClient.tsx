@@ -92,6 +92,7 @@ export function MailClient() {
         </span>
         <span
           className="haunting-badge"
+          role="status"
           aria-label={`Haunting state: ${HAUNTING_LABEL[hauntingLevel]}`}
         >
           {HAUNTING_LABEL[hauntingLevel]}
