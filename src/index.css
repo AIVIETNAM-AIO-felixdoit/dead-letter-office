@@ -620,3 +620,56 @@ textarea:focus {
   );
   background-size: 100% 3px;
 }
+
+/* --- Reply thread + composer ------------------------------- */
+.message-reply-area {
+  flex-shrink: 0;
+  max-height: 55%;
+  overflow-y: auto;
+  border-top: 1px solid #ccc;
+  background: #f0f0f0;
+}
+
+.reply-thread {
+  padding: 6px 8px 0;
+  font-size: 12px;
+}
+
+.reply-entry {
+  margin-bottom: 6px;
+}
+
+.reply-sender {
+  font-weight: bold;
+  color: var(--win-blue);
+}
+
+.reply-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding-left: 8px;
+  border-left: 2px solid var(--win-dark);
+  user-select: text;
+}
+
+.compose-reply {
+  padding: 6px 8px 8px;
+}
+
+.compose-label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+
+.compose-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.compose-actions {
+  margin-top: 4px;
+  text-align: right;
+}

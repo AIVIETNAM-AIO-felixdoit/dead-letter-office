@@ -14,6 +14,8 @@
 
 import { ALL_EMAILS } from '../content/emails'
 import { useGame } from '../game/store'
+import { ComposeReply } from './ComposeReply'
+import { ReplyThreadList } from './ReplyThreadList'
 import type { EmailDef } from '../game/types'
 
 // ----- Body renderer ----------------------------------------
@@ -101,7 +103,12 @@ export function MessageView() {
       {/* TODO: T-7 — AttachmentViewer */}
 
       {/* ---- Reply thread + composer (T-9) ---- */}
-      {/* TODO: T-9 — ComposeReply */}
+      {email.character && (
+        <div className="message-reply-area">
+          <ReplyThreadList thread={state.repliesSent[email.id] ?? []} />
+          <ComposeReply key={email.id} emailId={email.id} character={email.character} />
+        </div>
+      )}
 
       {/* ---- Ghost draft composer (T-10) ---- */}
       {/* TODO: T-10 — GhostDraftComposer */}
