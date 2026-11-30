@@ -142,6 +142,11 @@ function playGlitch() {
 
 const api: AudioApi = { playModem, playKeyClick, playGlitch }
 
+// Start listening as soon as this module loads, so the very first click
+// (e.g. MOUNT DRIVE on the login screen) unlocks audio before any component
+// that plays sound has mounted.
+listenForInteraction()
+
 /** Returns stable `{ playModem, playKeyClick, playGlitch }`. Safe to use in effect deps. */
 export function useAudio(): AudioApi {
   return useMemo(() => {

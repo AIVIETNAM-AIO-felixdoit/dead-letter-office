@@ -8,6 +8,7 @@
 // =============================================================
 
 import { useEffect, useRef, useState } from 'react'
+import { useAudio } from '../effects/useAudio'
 
 interface DialUpSyncProps {
   /** Total fill duration in milliseconds. Default: 2200. */
@@ -23,6 +24,14 @@ export function DialUpSync({ durationMs = 2200, onComplete }: DialUpSyncProps) {
   const [pct, setPct] = useState(0)
   // Guard so onComplete fires exactly once even under React StrictMode
   const completed = useRef(false)
+  const { playModem } = useAudio()
+  // Modem sound once when the animation starts (StrictMode-safe)
+  const modemStarted = useRef(false)
+  useEffect(() => {
+    if (modemStarted.current) return
+    modemStarted.current = true
+    playModem()
+  }, [playModem])
 
   useEffect(() => {
     const intervalMs = durationMs / TICK_COUNT

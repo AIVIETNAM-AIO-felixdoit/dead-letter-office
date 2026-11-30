@@ -8,6 +8,7 @@
 // =============================================================
 import { useState } from 'react'
 import { getDaleBranch, getNellBranch } from '../content/replyBranches'
+import { useAudio } from '../effects/useAudio'
 import { classifyReply } from '../game/classifyReply'
 import { getDaleReplyEffects, getNellReplyEffects, getSideEffects } from '../game/rules'
 import { scheduleActions } from '../game/schedule'
@@ -25,6 +26,7 @@ export function ComposeReply({ emailId, character }: ComposeReplyProps) {
   const { state, dispatch } = useGame()
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const { playKeyClick } = useAudio()
 
   const to = character === 'nell' ? 'Nell Vance' : 'Dale Whitcomb'
   const canSend = text.trim().length > 0 && !sending
@@ -79,6 +81,7 @@ export function ComposeReply({ emailId, character }: ComposeReplyProps) {
         value={text}
         disabled={sending}
         onChange={(e) => setText(e.target.value)}
+        onKeyDown={playKeyClick}
         aria-label={`Reply to ${to}`}
       />
       <div className="compose-actions">
