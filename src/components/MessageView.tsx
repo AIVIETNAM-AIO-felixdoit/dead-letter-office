@@ -3,25 +3,26 @@
 //
 // Renders:
 //   • meta block (From / Subject / Date)
-//   • raw-headers panel stub (T-7)
+//   • RawHeaders panel (toggled by state.showRawHeaders)
+//     — dispatches LOG_CLUE for grantsHeaderClue on first open
+//     — for clue 3: also schedules UNLOCK_EMAIL e7 via getSideEffects
 //   • email body (haunting-level mutation, ~~…~~ → <s>)
-//   • attachment bar stub (T-7)
-//   • reply thread (player + character turns, from state)
-//   • ComposeReply for Nell/Dale emails
+//   • attachment bar (opens AttachmentViewer modal)
+//   • reply thread + ComposeReply for Nell/Dale emails
 //   • ghost-draft composer stub (T-10)
 // =============================================================
 
+import { useEffect, useState, useRef } from 'react'
 import { ALL_EMAILS } from '../content/emails'
 import { useGame } from '../game/store'
+import { getSideEffects } from '../game/rules'
+import { RawHeaders } from './RawHeaders'
+import { AttachmentViewer } from './AttachmentViewer'
 import { ComposeReply } from './ComposeReply'
-import type { EmailDef, ReplyThread } from '../game/types'
+import type { AttachmentDef, EmailDef, ReplyThread } from '../game/types'
 
 // ----- Body renderer ----------------------------------------
 
-/**
- * Converts ~~text~~ sentinels to <s> elements.
- * Used for the email 3 level-1/2 strikethrough mutation (REQ-14.1).
- */
 function renderBody(text: string): React.ReactNode[] {
   const parts = text.split(/(~~[^~]+~~)/)
   return parts.map((part, i) => {
@@ -54,8 +55,62 @@ function ReplyThreadView({ threads }: { threads: ReplyThread[] }) {
 // ----- Component --------------------------------------------
 
 export function MessageView() {
-  const { state } = useGame()
-  const { selectedEmailId, hauntingLevel, repliesSent } = state
+  const { state, dispatch } = useGame()
+  const { selectedEmailId, hauntingLevel, repliesSent, showRawHeaders } = state
+
+  // Which attachment is currently open in the modal (null = closed)
+  const [openAttachment, setOpenAttachment] = useState<AttachmentDef | null>(null)
+
+  // Track which emails we've already fired the header-clue dispatch for,
+  // so toggling headers off-and-on a second time is a no-op (reducer also
+  // guards this, but we avoid the extra dispatch entirely).
+  const loggedHeaderClues = useRef(new Set<string>())
+
+  // ----- Raw-headers clue effect ---------------------------
+  // Fires when showRawHeaders flips to true for the current email.
+  // Must fire *after* render so selectedEmailId is stable.
+  const email: EmailDef | undefined =
+    selectedEmailId !== null
+      ? ALL_EMAILS.find((e) => e.id === selectedEmailId)
+      : undefined
+
+  useEffect(() => {
+    if (!showRawHeaders || !email) return
+    if (!email.grantsHeaderClue) return
+
+    const key = email.id
+    if (loggedHeaderClues.current.has(key)) return
+    loggedHeaderClues.current.add(key)
+
+    // Log the clue
+    dispatch({ type: 'LOG_CLUE', id: email.grantsHeaderClue })
+
+    // For clue 3 (X-Filter: DW-BLOCK), also schedule e7 via getSideEffects
+    const sideEffects = getSideEffects(
+      { type: 'LOG_CLUE', id: email.grantsHeaderClue },
+      state,
+    )
+    for (const { delayMs, action } of sideEffects) {
+      if (delayMs === 0) {
+        dispatch(action)
+      } else {
+        setTimeout(() => dispatch(action), delayMs)
+      }
+    }
+    // state snapshot is intentionally not in deps — we only want to fire once per email
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showRawHeaders, selectedEmailId])
+
+  // Reset logged set when the email changes (new email, fresh opportunity)
+  useEffect(() => {
+    // We track per-emailId inside the Set so this is fine to leave running,
+    // but clear on full reset (detected by selectedEmailId → null)
+    if (selectedEmailId === null) {
+      loggedHeaderClues.current.clear()
+    }
+  }, [selectedEmailId])
+
+  // ----- Early returns -------------------------------------
 
   if (selectedEmailId === null) {
     return (
@@ -64,8 +119,6 @@ export function MessageView() {
       </div>
     )
   }
-
-  const email: EmailDef | undefined = ALL_EMAILS.find((e) => e.id === selectedEmailId)
 
   if (!email) {
     return (
@@ -100,14 +153,29 @@ export function MessageView() {
       {/* ---- Scrollable body region ---- */}
       <div className="message-scroll-region">
 
-        {/* Raw headers panel — TODO: T-7 */}
+        {/* Raw headers panel */}
+        {showRawHeaders && (
+          <RawHeaders headers={email.rawHeaders} />
+        )}
 
         {/* Body */}
         <pre className={`message-body${isGlitch ? ' glitch-text' : ''}`}>
           {bodyNodes}
         </pre>
 
-        {/* Attachment bar — TODO: T-7 */}
+        {/* Attachment bar */}
+        {email.attachment && (
+          <div className="attachment-bar">
+            <span className="attachment-label">📎 Attachment:</span>
+            <button
+              className="attachment-btn"
+              onClick={() => setOpenAttachment(email.attachment!)}
+              aria-label={`Open attachment ${email.attachment.filename}`}
+            >
+              {email.attachment.filename}
+            </button>
+          </div>
+        )}
 
         {/* Reply thread */}
         <ReplyThreadView threads={thread} />
@@ -120,6 +188,16 @@ export function MessageView() {
         {/* Ghost draft composer — TODO: T-10 */}
 
       </div>
+
+      {/* Attachment modal (outside scroll region so it overlays correctly) */}
+      {openAttachment && (
+        <AttachmentViewer
+          attachment={openAttachment}
+          emailId={email.id}
+          onClose={() => setOpenAttachment(null)}
+        />
+      )}
+
     </div>
   )
 }

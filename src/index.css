@@ -603,6 +603,152 @@ textarea:focus {
   text-overflow: ellipsis;
 }
 
+/* --- Raw headers panel ------------------------------------- */
+
+.raw-headers-panel {
+  flex-shrink: 0;
+  background: #111;
+  border-bottom: 1px solid #333;
+  max-height: 130px;
+  overflow-y: auto;
+}
+
+.raw-headers-pre {
+  margin: 0;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--crt-green);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+
+/* --- Attachment bar ---------------------------------------- */
+
+.attachment-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-top: 1px dashed #bbb;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.attachment-label {
+  color: #555;
+}
+
+.attachment-btn {
+  /* inherits Win98 button base from index.css */
+  font-size: 11px;
+  padding: 2px 8px;
+  color: var(--win-blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- Modal ------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-window {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+}
+
+.modal-titlebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  /* .window-title already sets the blue gradient + white text */
+}
+
+.modal-title-text {
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modal-close-btn {
+  /* Override global Win98 button to fit the title bar */
+  background: var(--win-bg);
+  color: #000;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 0 6px;
+  line-height: 18px;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  background: #fff;
+  padding: 12px;
+}
+
+/* --- Polaroid frame ---------------------------------------- */
+
+.polaroid-frame {
+  background: #ece8e0;
+  border: 1px solid #bbb;
+  padding: 10px 10px 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+}
+
+.polaroid-canvas {
+  display: block;
+  width: 256px;
+  height: 192px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 1px solid #666;
+}
+
+.polaroid-caption {
+  width: 256px;
+  padding: 6px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-style: italic;
+  color: #333;
+  text-align: left;
+}
+
+/* --- Attachment text viewer -------------------------------- */
+
+.attachment-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+  margin: 0;
+}
+
 /* --- Reply thread and composer ----------------------------- */
 
 /* Scrollable region inside the reading pane that holds body,
