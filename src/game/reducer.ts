@@ -6,7 +6,7 @@
 // the action has no effect), never mutates the existing state.
 // =============================================================
 
-import { checkHauntingEscalation } from './rules'
+import { checkHauntingEscalation, endingCondition } from './rules'
 import type { Action, EmailId, GameState, ReplyThread } from './types'
 
 // ----- Initial state ----------------------------------------
@@ -84,6 +84,8 @@ export function reducer(state: GameState, action: Action): GameState {
     // ---- Email unlocking -----------------------------------
 
     case 'UNLOCK_EMAIL': {
+      // The ghost draft may only appear once haunting level 2 is reached.
+      if (action.id === 'e8' && state.hauntingLevel < 2) return state
       return {
         ...state,
         unlockedEmails: setAdd(state.unlockedEmails, action.id),
@@ -123,6 +125,10 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'SET_HAUNTING': {
       // Level can only increase
       if (action.level <= state.hauntingLevel) return state
+      // Level 2 requires both the 23:47 header (clue 2) and keycard log (clue 5)
+      if (action.level === 2 && !(state.foundClues.has(2) && state.foundClues.has(5))) {
+        return state
+      }
 
       const nextUnlocked =
         action.level === 2
@@ -168,8 +174,12 @@ export function reducer(state: GameState, action: Action): GameState {
 
     // ---- Endings -------------------------------------------
 
-    case 'TRIGGER_ENDING':
-      return { ...state, currentEnding: action.ending }
+    case 'TRIGGER_ENDING': {
+      // Ending A needs enough evidence; otherwise the send fails into Ending B.
+      const ending =
+        action.ending === 'A' ? endingCondition(state.attachedClues) : action.ending
+      return { ...state, currentEnding: ending }
+    }
 
     // ---- Reset ---------------------------------------------
 
