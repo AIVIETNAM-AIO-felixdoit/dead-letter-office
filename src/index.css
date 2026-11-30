@@ -603,6 +603,88 @@ textarea:focus {
   text-overflow: ellipsis;
 }
 
+/* --- Reply thread and composer ----------------------------- */
+
+/* Scrollable region inside the reading pane that holds body,
+   thread, and composer — prevents the meta header scrolling away */
+.message-scroll-region {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reply-thread {
+  border-top: 1px solid #ccc;
+  margin-top: 4px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reply-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  font-size: 12px;
+  border-left: 3px solid transparent;
+}
+
+.reply-entry--player {
+  border-left-color: var(--win-dark);
+  background: #f5f5f5;
+}
+
+.reply-entry--character {
+  border-left-color: var(--win-blue);
+  background: #f0f4ff;
+}
+
+.reply-sender {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+}
+
+.reply-text {
+  line-height: 1.5;
+  user-select: text;
+}
+
+/* Compose area */
+.compose-reply {
+  border-top: 2px solid var(--win-dark);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.compose-textarea {
+  width: 100%;
+  height: 60px;
+  resize: vertical;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 4px;
+  /* Win98 bevel-in border already defined globally for textarea */
+}
+
+.compose-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.compose-hint {
+  font-size: 11px;
+  color: #666;
+}
+
 /* --- CRT scanline overlay ---------------------------------- */
 /*
   Applied as a fixed pseudo-element on <body>.
@@ -619,57 +701,4 @@ textarea:focus {
     rgba(0, 0, 0, 0.22) 50%
   );
   background-size: 100% 3px;
-}
-
-/* --- Reply thread + composer ------------------------------- */
-.message-reply-area {
-  flex-shrink: 0;
-  max-height: 55%;
-  overflow-y: auto;
-  border-top: 1px solid #ccc;
-  background: #f0f0f0;
-}
-
-.reply-thread {
-  padding: 6px 8px 0;
-  font-size: 12px;
-}
-
-.reply-entry {
-  margin-bottom: 6px;
-}
-
-.reply-sender {
-  font-weight: bold;
-  color: var(--win-blue);
-}
-
-.reply-text {
-  white-space: pre-wrap;
-  word-break: break-word;
-  padding-left: 8px;
-  border-left: 2px solid var(--win-dark);
-  user-select: text;
-}
-
-.compose-reply {
-  padding: 6px 8px 8px;
-}
-
-.compose-label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 2px;
-}
-
-.compose-textarea {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-}
-
-.compose-actions {
-  margin-top: 4px;
-  text-align: right;
 }

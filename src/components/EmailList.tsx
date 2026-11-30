@@ -1,52 +1,110 @@
 // =============================================================
 // EmailList — Win98 mail table (From / Subject / Date).
 //
-// Derives visible rows from the intersection of:
-//   ALL_EMAILS filtered by activeFolder
-//   × emails whose id appears in getUnlockedEmails()
+// Inbox / Drafts:
+//   Rows come from ALL_EMAILS filtered by activeFolder and
+//   the set returned by getUnlockedEmails().
 //
-// Unread rows are bold. The selected row gets the Win98 blue
-// highlight. Clicking dispatches SELECT_EMAIL.
+// Sent folder:
+//   Shows one row per email that has at least one reply,
+//   rendered as an outbound message:
+//     From:    "You (<handle>)"
+//     To:      the original email's from address (Nell / Dale)
+//     Subject: "Re: <original subject>"
+//   Clicking a Sent row selects the original email so the
+//   reader pane shows the full thread (sent items + replies).
 //
-// At haunting level 0 the inbox unread count shown here is
-// deliberately +1 (REQ-5.6, the "off-by-one" oddity).
-// That +1 lives in FolderList for the badge; this component
-// only highlights individual rows as bold/not-bold and does
-// not display a separate count.
+// Unread rows are bold. The selected row is Win98-blue.
 // =============================================================
 
 import { ALL_EMAILS } from '../content/emails'
 import { useGame } from '../game/store'
 import { getUnlockedEmails } from '../game/rules'
+import type { EmailId } from '../game/types'
+
+// ----- Sent-row shape (derived, not stored in state) --------
+
+interface SentRow {
+  emailId: EmailId       // the original email we replied to
+  from:    string        // "You (<handle>)"
+  subject: string        // "Re: <original subject>"
+  date:    string        // date of the first reply (use original date as proxy)
+}
+
+function buildSentRows(
+  repliesSent: ReturnType<typeof useGame>['state']['repliesSent'],
+  playerHandle: string,
+): SentRow[] {
+  return ALL_EMAILS
+    .filter((e) => e.id in repliesSent)
+    .map((e) => ({
+      emailId: e.id,
+      from:    `You (${playerHandle || 'guest'})`,
+      subject: `Re: ${e.isGhostDraft ? '(no subject)' : e.subject}`,
+      date:    e.date,
+    }))
+}
+
+// ----- Component --------------------------------------------
 
 export function EmailList() {
   const { state, dispatch } = useGame()
-  const { activeFolder, selectedEmailId, readEmails } = state
+  const { activeFolder, selectedEmailId, readEmails, repliesSent, playerHandle } = state
 
-  // Which email ids are currently visible (level + trigger rules applied)
+  if (activeFolder === 'sent') {
+    const sentRows = buildSentRows(repliesSent, playerHandle)
+
+    if (sentRows.length === 0) {
+      return <div className="email-list-empty">No messages in Sent.</div>
+    }
+
+    return (
+      <table className="mail-table" role="grid" aria-label="Sent messages">
+        <thead>
+          <tr>
+            <th scope="col" className="col-from">From</th>
+            <th scope="col" className="col-subject">Subject</th>
+            <th scope="col" className="col-date">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sentRows.map((row) => {
+            const isSelected = row.emailId === selectedEmailId
+            return (
+              <tr
+                key={row.emailId}
+                className={['mail-row', isSelected ? 'mail-row--selected' : ''].join(' ').trim()}
+                onClick={() => dispatch({ type: 'SELECT_EMAIL', id: row.emailId })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    dispatch({ type: 'SELECT_EMAIL', id: row.emailId })
+                  }
+                }}
+                tabIndex={0}
+                role="row"
+                aria-selected={isSelected}
+              >
+                <td className="col-from">{row.from}</td>
+                <td className="col-subject">{row.subject}</td>
+                <td className="col-date">{row.date}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    )
+  }
+
+  // ----- Inbox / Drafts -------------------------------------
+
   const visibleIds = new Set(getUnlockedEmails(state, ALL_EMAILS))
-
-  // Rows for the active folder, in definition order
   const rows = ALL_EMAILS.filter(
     (e) => e.folder === activeFolder && visibleIds.has(e.id),
   )
 
-  // Sent folder: show emails that have at least one reply, pulled from inbox
-  // emails. repliesSent keys are EmailIds; display the email meta as a "sent"
-  // copy. This is derived entirely from state — no extra data needed.
-  const sentRows =
-    activeFolder === 'sent'
-      ? ALL_EMAILS.filter((e) => e.id in state.repliesSent)
-      : []
-
-  const displayRows = activeFolder === 'sent' ? sentRows : rows
-
-  if (displayRows.length === 0) {
-    return (
-      <div className="email-list-empty">
-        No messages in {activeFolder}.
-      </div>
-    )
+  if (rows.length === 0) {
+    return <div className="email-list-empty">No messages in {activeFolder}.</div>
   }
 
   return (
@@ -59,11 +117,9 @@ export function EmailList() {
         </tr>
       </thead>
       <tbody>
-        {displayRows.map((email) => {
-          const isUnread = !readEmails.has(email.id)
+        {rows.map((email) => {
+          const isUnread   = !readEmails.has(email.id)
           const isSelected = email.id === selectedEmailId
-
-          // Ghost draft display tweaks
           const displayFrom    = email.isGhostDraft ? '(ghost)' : email.from
           const displaySubject = email.isGhostDraft ? '(no subject)' : email.subject
 

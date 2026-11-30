@@ -1,47 +1,61 @@
 // =============================================================
 // MessageView — reading pane.
 //
-// Renders the selected email's meta block, body (haunting-level
-// mutation applied), and stubs for raw headers, attachments,
-// reply composer, and ghost-draft composer (all added in T-7+).
-//
-// Body rendering:
-//   - Preserves whitespace/newlines (pre-wrap).
-//   - Converts the ~~text~~ sentinel to <s>text</s> for the
-//     email 3 level-1/2 strikethrough mutation (REQ-14.1).
-//   - Applies .glitch-text at haunting level 2.
+// Renders:
+//   • meta block (From / Subject / Date)
+//   • raw-headers panel stub (T-7)
+//   • email body (haunting-level mutation, ~~…~~ → <s>)
+//   • attachment bar stub (T-7)
+//   • reply thread (player + character turns, from state)
+//   • ComposeReply for Nell/Dale emails
+//   • ghost-draft composer stub (T-10)
 // =============================================================
 
 import { ALL_EMAILS } from '../content/emails'
 import { useGame } from '../game/store'
 import { ComposeReply } from './ComposeReply'
-import { ReplyThreadList } from './ReplyThreadList'
-import type { EmailDef } from '../game/types'
+import type { EmailDef, ReplyThread } from '../game/types'
 
 // ----- Body renderer ----------------------------------------
 
 /**
- * Splits a body string on ~~…~~ sentinels and returns an array
- * of React nodes: plain strings and <s> elements alternating.
- * Handles multiple occurrences in a single string.
+ * Converts ~~text~~ sentinels to <s> elements.
+ * Used for the email 3 level-1/2 strikethrough mutation (REQ-14.1).
  */
 function renderBody(text: string): React.ReactNode[] {
-  // Split on ~~…~~ — captures the inner text
   const parts = text.split(/(~~[^~]+~~)/)
   return parts.map((part, i) => {
     if (part.startsWith('~~') && part.endsWith('~~')) {
-      const inner = part.slice(2, -2)
-      return <s key={i}>{inner}</s>
+      return <s key={i}>{part.slice(2, -2)}</s>
     }
     return part
   })
+}
+
+// ----- Reply thread -----------------------------------------
+
+function ReplyThreadView({ threads }: { threads: ReplyThread[] }) {
+  if (threads.length === 0) return null
+  return (
+    <div className="reply-thread" aria-label="Reply thread">
+      {threads.map((entry, i) => (
+        <div
+          key={i}
+          className={`reply-entry reply-entry--${i % 2 === 0 ? 'player' : 'character'}`}
+        >
+          <span className="reply-sender">{entry.sender}:</span>
+          <span className="reply-text">{entry.text}</span>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 // ----- Component --------------------------------------------
 
 export function MessageView() {
   const { state } = useGame()
-  const { selectedEmailId, hauntingLevel } = state
+  const { selectedEmailId, hauntingLevel, repliesSent } = state
 
   if (selectedEmailId === null) {
     return (
@@ -61,9 +75,10 @@ export function MessageView() {
     )
   }
 
-  const bodyText = email.body[hauntingLevel]
+  const bodyText  = email.body[hauntingLevel]
   const bodyNodes = renderBody(bodyText)
-  const isGlitch = hauntingLevel === 2
+  const isGlitch  = hauntingLevel === 2
+  const thread    = repliesSent[email.id] ?? []
 
   const displayFrom    = email.isGhostDraft ? '(ghost)' : email.from
   const displaySubject = email.isGhostDraft ? '(no subject)' : email.subject
@@ -75,44 +90,36 @@ export function MessageView() {
       <div className="message-meta">
         <table className="meta-table">
           <tbody>
-            <tr>
-              <th scope="row">From:</th>
-              <td>{displayFrom}</td>
-            </tr>
-            <tr>
-              <th scope="row">Subject:</th>
-              <td>{displaySubject}</td>
-            </tr>
-            <tr>
-              <th scope="row">Date:</th>
-              <td>{email.date}</td>
-            </tr>
+            <tr><th scope="row">From:</th>    <td>{displayFrom}</td></tr>
+            <tr><th scope="row">Subject:</th> <td>{displaySubject}</td></tr>
+            <tr><th scope="row">Date:</th>    <td>{email.date}</td></tr>
           </tbody>
         </table>
       </div>
 
-      {/* ---- Raw headers panel (T-7) ---- */}
-      {/* TODO: T-7 — RawHeaders */}
+      {/* ---- Scrollable body region ---- */}
+      <div className="message-scroll-region">
 
-      {/* ---- Body ---- */}
-      <pre className={`message-body${isGlitch ? ' glitch-text' : ''}`}>
-        {bodyNodes}
-      </pre>
+        {/* Raw headers panel — TODO: T-7 */}
 
-      {/* ---- Attachment bar (T-7) ---- */}
-      {/* TODO: T-7 — AttachmentViewer */}
+        {/* Body */}
+        <pre className={`message-body${isGlitch ? ' glitch-text' : ''}`}>
+          {bodyNodes}
+        </pre>
 
-      {/* ---- Reply thread + composer (T-9) ---- */}
-      {email.character && (
-        <div className="message-reply-area">
-          <ReplyThreadList thread={state.repliesSent[email.id] ?? []} />
-          <ComposeReply key={email.id} emailId={email.id} character={email.character} />
-        </div>
-      )}
+        {/* Attachment bar — TODO: T-7 */}
 
-      {/* ---- Ghost draft composer (T-10) ---- */}
-      {/* TODO: T-10 — GhostDraftComposer */}
+        {/* Reply thread */}
+        <ReplyThreadView threads={thread} />
 
+        {/* Reply composer (Nell / Dale only) */}
+        {email.character && (
+          <ComposeReply emailId={email.id} character={email.character} />
+        )}
+
+        {/* Ghost draft composer — TODO: T-10 */}
+
+      </div>
     </div>
   )
 }

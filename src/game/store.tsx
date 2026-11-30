@@ -4,7 +4,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useReducer,
   type Dispatch,
@@ -12,7 +11,6 @@ import {
 } from 'react'
 
 import { initialState, reducer } from './reducer'
-import { cancelScheduled } from './schedule'
 import type { Action, GameState } from './types'
 
 // ----- Context types ----------------------------------------
@@ -33,15 +31,7 @@ interface GameProviderProps {
 }
 
 export function GameProvider({ children }: GameProviderProps) {
-  const [state, rawDispatch] = useReducer(reducer, initialState)
-  // RESET also cancels pending delayed actions (email arrivals etc.)
-  const dispatch = useCallback<Dispatch<Action>>(
-    (action) => {
-      if (action.type === 'RESET') cancelScheduled()
-      rawDispatch(action)
-    },
-    [],
-  )
+  const [state, dispatch] = useReducer(reducer, initialState)
   return (
     <GameContext.Provider value={{ state, dispatch }}>
       {children}
