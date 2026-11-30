@@ -1,0 +1,74 @@
+/* ============================================================
+   Dead Letter Office — glitch & haunting animations
+   Import this file in any component that needs haunting styles,
+   or import once at the top level (App.tsx).
+   ============================================================ */
+
+/* --- Level 1: flicker -------------------------------------- */
+@keyframes flicker {
+  0%,   96%, 100% { opacity: 1;   }
+  97%             { opacity: 0.4; }
+  98%             { opacity: 0.9; }
+  99%             { opacity: 0.3; }
+}
+
+/* --- Level 2: heavy glitch (translate + opacity) ----------- */
+@keyframes heavyGlitch {
+  0%,  92%, 100% { transform: translate(0,    0);    opacity: 1;   }
+  93%            { transform: translate(-2px,  1px); opacity: 0.9; }
+  94%            { transform: translate( 2px, -1px); opacity: 0.8; }
+  95%            { transform: translate(-1px,  0);   opacity: 1;   }
+}
+
+/* --- Reduced-motion overrides ------------------------------ */
+/*
+  For users with prefers-reduced-motion, all movement (translate,
+  scale) is replaced with a gentle opacity pulse only.
+*/
+@keyframes flickerReduced {
+  0%,  90%, 100% { opacity: 1;   }
+  95%            { opacity: 0.6; }
+}
+
+/* --- Apply to CRT overlay based on body haunting class ----- */
+.haunting-1 .crt-overlay {
+  animation: flicker 6s infinite;
+}
+
+.haunting-2 .crt-overlay {
+  background: linear-gradient(
+    rgba(40, 0, 0, 0.08) 50%,
+    rgba(0, 0, 0, 0.35) 50%
+  );
+  background-size: 100% 3px;
+  animation: heavyGlitch 3.5s infinite;
+}
+
+/* --- Title bar shifts to dark red at level 2 --------------- */
+.haunting-2 .window-title {
+  background: linear-gradient(90deg, #4a0000, #900000) !important;
+}
+
+/* --- Glitch text effect (email bodies at level 2) ---------- */
+.glitch-text {
+  color:       #990000;
+  text-shadow: 1px 0 #ff0000, -1px 0 #00ffff;
+}
+
+/* --- prefers-reduced-motion overrides ---------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .haunting-1 .crt-overlay {
+    animation: flickerReduced 4s infinite;
+  }
+
+  .haunting-2 .crt-overlay {
+    /* No translate — opacity pulse only */
+    animation: flickerReduced 2s infinite;
+  }
+
+  .glitch-text {
+    /* Keep the colour cue, drop the text-shadow movement */
+    color:       #990000;
+    text-shadow: none;
+  }
+}

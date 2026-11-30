@@ -1,68 +1,153 @@
+/* ============================================================
+   Dead Letter Office — global styles
+   Win98 / Hollowbrook Online WebMail aesthetic
+   ============================================================ */
+
+/* --- CSS custom properties --------------------------------- */
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+  --win-bg:         #c0c0c0;
+  --win-dark:       #808080;
+  --win-darker:     #404040;
+  --win-light:      #ffffff;
+  --win-blue:       #000080;
+  --win-blue-light: #1084d0;
+  --crt-green:      #33ff33;
+  --blood-red:      #990000;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Typography */
+  --font-ui:   'MS Sans Serif', Tahoma, Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+/* --- Global reset ------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-a:hover {
-  color: #535bf2;
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  background: #111;
+  color: #000;
+  /* Disable text-selection chrome; individual elements opt back in */
+  user-select: none;
+  -webkit-font-smoothing: none;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* Re-enable selection in readable areas */
+p,
+pre,
+.selectable {
+  user-select: text;
 }
 
+/* Remove default link styling */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* --- Win98 bevel utilities --------------------------------- */
+/*
+  .bevel-out  — raised panel (windows, buttons at rest)
+  .bevel-in   — sunken panel (input areas, list boxes)
+*/
+.bevel-out {
+  border-top:    2px solid var(--win-light);
+  border-left:   2px solid var(--win-light);
+  border-right:  2px solid var(--win-darker);
+  border-bottom: 2px solid var(--win-darker);
+  background:    var(--win-bg);
+}
+
+.bevel-in {
+  border-top:    2px solid var(--win-darker);
+  border-left:   2px solid var(--win-darker);
+  border-right:  2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  background:    var(--win-light);
+}
+
+/* --- Win98 button base ------------------------------------- */
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  font-family: var(--font-ui);
+  font-size:   12px;
+  cursor:      pointer;
+  background:  var(--win-bg);
+  color:       #000;
+  padding:     3px 10px;
+  border-top:    2px solid var(--win-light);
+  border-left:   2px solid var(--win-light);
+  border-right:  2px solid var(--win-darker);
+  border-bottom: 2px solid var(--win-darker);
+  /* Prevent double-click text selection */
+  user-select: none;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+button:active {
+  border-top:    2px solid var(--win-darker);
+  border-left:   2px solid var(--win-darker);
+  border-right:  2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+
+button:disabled {
+  color:  var(--win-dark);
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+
+/* --- Win98 text input base --------------------------------- */
+input[type='text'],
+input[type='password'],
+textarea {
+  font-family: var(--font-ui);
+  font-size:   12px;
+  background:  #fff;
+  color:       #000;
+  border-top:    2px solid var(--win-darker);
+  border-left:   2px solid var(--win-darker);
+  border-right:  2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+  padding: 2px 4px;
+  user-select: text;
+}
+
+input[type='text']:focus,
+input[type='password']:focus,
+textarea:focus {
+  outline: none;
+}
+
+/* --- CRT scanline overlay ---------------------------------- */
+/*
+  Applied as a fixed pseudo-element on <body>.
+  JS/React adds haunting-1 / haunting-2 classes to <body>
+  to trigger glitch animations (see glitch.css).
+*/
+.crt-overlay {
+  pointer-events: none;
+  position:       fixed;
+  inset:          0;
+  z-index:        9999;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.22) 50%
+  );
+  background-size: 100% 3px;
 }

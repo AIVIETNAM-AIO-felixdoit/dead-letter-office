@@ -188,7 +188,7 @@ The sent reply is added to the Sent folder.
 | Intent | Trigger |
 |---|---|
 | `HONEST` — player says they're not Mara / found the server | Email 5 spawns |
-| `ASKS_INFO` — asks about Mara or Dale | Email 5 spawns |
+| `ASKS_ABOUT` — asks about Mara or Dale | Email 5 spawns |
 | `PRETENDS_MARA` — claims to be Mara | Nell is unnerved, email 5 spawns anyway |
 | `OFF_TOPIC` | Short confused reply; email 5 does not spawn |
 

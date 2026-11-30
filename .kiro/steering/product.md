@@ -10,6 +10,7 @@ Pitch: "We resurrected the chain email, and this time replying actually changes 
 
 ## Source of truth
 - `STORY.md` holds the full story: characters, emails, clues, haunting levels, reply branches, endings. Never invent plot, clues or endings that contradict it. If something in the story needs to change, update `STORY.md` first.
+- `content/EMAILS.md` holds the final wording of every email, raw header, attachment, clue note and scripted reply. Use it verbatim when building `src/content/`.
 - `reference/gemini-mockup.html` is a visual reference for the Win98-style UI only. Do not copy its code wholesale; rebuild components properly.
 
 ## Rules that keep the game solvable
