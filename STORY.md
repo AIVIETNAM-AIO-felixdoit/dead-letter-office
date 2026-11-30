@@ -55,6 +55,7 @@ As soon as you log in, the inbox starts syncing, and emails dated 1999 keep arri
 - **Email 3 (Dale), lvl 2:** a new last line appears: "she should never have read the logs."
 - **Email 2 (Nell), lvl 2:** in the polaroid, Mara is now looking at the camera.
 - **Email 1 (sysop), lvl 2:** the body is replaced with "1 account recovered. 1 account **trapped**."
+- **Email 4 (MAILER-DAEMON), lvl 2:** the body is replaced with "I TRIED TO SEND IT. HE BLOCKED THE PORT. HELP ME."
 
 ## Reply branching (AI-assisted)
 
