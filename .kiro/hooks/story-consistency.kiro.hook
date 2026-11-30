@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Story consistency check",
+  "description": "When story content changes, verify emails, clues and reply branches still match STORY.md and content/EMAILS.md.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/content/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in src/content/ was just edited. Compare src/content/emails.ts, clues.ts and replyBranches.ts against STORY.md and content/EMAILS.md. Check: 8 emails (7 + ghost draft) with the right senders, subjects, haunting levels and attachments; 6 clues with the right source emails; the mutations for emails 1-4 at each haunting level; reply intents and triggers for Nell and Dale; ghost draft addressed to police@hollowbrook.gov. Report any mismatch as a short list (file, field, expected, actual). Do not change any story facts yourself. If STORY.md itself needs to change, say so and wait for the user."
+  }
+}

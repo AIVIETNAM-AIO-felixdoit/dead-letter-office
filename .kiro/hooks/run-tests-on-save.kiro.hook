@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Run tests on game logic save",
+  "description": "Re-run the property-based game rule tests whenever game logic or a component is saved.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/game/**/*.ts", "src/game/**/*.tsx", "src/components/**/*.tsx"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm test"
+  }
+}
