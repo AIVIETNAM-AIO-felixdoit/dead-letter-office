@@ -16,6 +16,7 @@
 
 import { useRef, useState } from 'react'
 import { useGame } from '../game/store'
+import { useAudio } from '../effects/useAudio'
 import { getSideEffects, getNellReplyEffects, getDaleReplyEffects } from '../game/rules'
 import {
   getNellBranch,
@@ -67,6 +68,7 @@ export function ComposeReply({ emailId, character }: ComposeReplyProps) {
   const { state, dispatch } = useGame()
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const { playKeyClick } = useAudio()
   // Prevent double-send while awaiting API
   const inFlight = useRef(false)
 
@@ -153,6 +155,7 @@ export function ComposeReply({ emailId, character }: ComposeReplyProps) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
+          playKeyClick()
           // Ctrl+Enter or Cmd+Enter submits
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault()

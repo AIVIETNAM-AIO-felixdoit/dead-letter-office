@@ -8,7 +8,7 @@
 // EndingScreen overlay is added in T-10.
 // =============================================================
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../game/store'
 import { useAudio } from '../effects/useAudio'
 import { Sidebar } from './Sidebar'
@@ -47,7 +47,14 @@ function StatusLeft() {
 export function MailClient() {
   const { state, dispatch } = useGame()
   const { hauntingLevel, playerHandle, selectedEmailId, showRawHeaders } = state
-  const { playModem } = useAudio()
+  const { playModem, playGlitch } = useAudio()
+
+  // Glitch burst whenever the haunting level goes up
+  const prevLevel = useRef(hauntingLevel)
+  useEffect(() => {
+    if (hauntingLevel > prevLevel.current) playGlitch()
+    prevLevel.current = hauntingLevel
+  }, [hauntingLevel, playGlitch])
 
   // Ctrl+Shift+R → reset without page reload (REQ-2.3)
   useEffect(() => {
