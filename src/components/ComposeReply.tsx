@@ -151,6 +151,8 @@ export function ComposeReply({ emailId, character }: ComposeReplyProps) {
   return (
     <div className="compose-reply">
       <textarea
+        id={`reply-${emailId}`}
+        name="reply"
         className="compose-textarea"
         value={text}
         onChange={(e) => setText(e.target.value)}

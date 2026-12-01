@@ -5,7 +5,7 @@
 // Provides title bar, toolbar, two-pane workspace, status bar.
 //
 // Content area stubs: EmailList and MessageView are added in T-6.
-// EndingScreen overlay is added in T-10.
+// EndingScreen overlay renders when currentEnding !== 'none'.
 // =============================================================
 
 import { useEffect, useRef, useState } from 'react'
@@ -14,6 +14,7 @@ import { useAudio } from '../effects/useAudio'
 import { Sidebar } from './Sidebar'
 import { EmailList } from './EmailList'
 import { MessageView } from './MessageView'
+import { EndingScreen } from './EndingScreen'
 
 // Badge text for the haunting-level indicator in the title bar
 const HAUNTING_LABEL: Record<0 | 1 | 2, string> = {
@@ -46,7 +47,7 @@ function StatusLeft() {
 
 export function MailClient() {
   const { state, dispatch } = useGame()
-  const { hauntingLevel, playerHandle, selectedEmailId, showRawHeaders } = state
+  const { hauntingLevel, playerHandle, selectedEmailId, showRawHeaders, currentEnding } = state
   const { playModem, playGlitch } = useAudio()
 
   // Glitch burst whenever the haunting level goes up
@@ -83,7 +84,9 @@ export function MailClient() {
   const accountLine = `Tech: ${playerHandle || 'guest'} | mara.vance@hollowbrook.net`
 
   return (
-    <div className={`mail-client haunting-${hauntingLevel}`}>
+    <>
+    {/* inert while an ending overlay is open, so focus and clicks stay in the overlay */}
+    <div className={`mail-client haunting-${hauntingLevel}`} inert={currentEnding !== 'none'}>
 
       {/* ---- Title bar ---- */}
       <div className="window-title" role="banner">
@@ -144,5 +147,7 @@ export function MailClient() {
       </div>
 
     </div>
+    {currentEnding !== 'none' && <EndingScreen />}
+    </>
   )
 }

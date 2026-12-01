@@ -9,7 +9,7 @@
 //   • email body (haunting-level mutation, ~~…~~ → <s>)
 //   • attachment bar (opens AttachmentViewer modal)
 //   • reply thread + ComposeReply for Nell/Dale emails
-//   • ghost-draft composer stub (T-10)
+//   • ghost-draft composer (logs clue 6 when the draft is first read)
 // =============================================================
 
 import { useEffect, useState, useRef } from 'react'
@@ -19,6 +19,7 @@ import { getSideEffects } from '../game/rules'
 import { RawHeaders } from './RawHeaders'
 import { AttachmentViewer } from './AttachmentViewer'
 import { ComposeReply } from './ComposeReply'
+import { GhostDraftComposer } from './GhostDraftComposer'
 import type { AttachmentDef, EmailDef, ReplyThread } from '../game/types'
 
 // ----- Body renderer ----------------------------------------
@@ -100,6 +101,12 @@ export function MessageView() {
     // state snapshot is intentionally not in deps — we only want to fire once per email
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showRawHeaders, selectedEmailId])
+
+  // Reading the ghost draft logs clue 6 (reducer ignores repeats)
+  const isGhostDraftOpen = email?.isGhostDraft === true
+  useEffect(() => {
+    if (isGhostDraftOpen) dispatch({ type: 'LOG_CLUE', id: 6 })
+  }, [isGhostDraftOpen, dispatch])
 
   // Reset logged set when the email changes (new email, fresh opportunity)
   useEffect(() => {
@@ -185,7 +192,8 @@ export function MessageView() {
           <ComposeReply emailId={email.id} character={email.character} />
         )}
 
-        {/* Ghost draft composer — TODO: T-10 */}
+        {/* Ghost draft evidence picker + send */}
+        {email.isGhostDraft && <GhostDraftComposer />}
 
       </div>
 

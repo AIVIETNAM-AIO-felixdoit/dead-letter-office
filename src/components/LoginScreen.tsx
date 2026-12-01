@@ -59,6 +59,7 @@ export function LoginScreen() {
             <div className="login-input-row">
               <input
                 id="handle-input"
+                name="handle"
                 type="text"
                 className="login-input"
                 placeholder="guest"
