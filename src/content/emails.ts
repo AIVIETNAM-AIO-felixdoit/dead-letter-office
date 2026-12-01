@@ -259,7 +259,10 @@ const e4: EmailDef = {
   subject: 'Undeliverable: URGENT, please read',
   date: '10/31/1999 22:58',
   grantsHeaderClue: 3,
-  appearsAt: { type: 'level', min: 1 },
+  // Arrives via timed UNLOCK_EMAIL('e4') after 1800 ms (dispatched by
+  // ComposeReply on the first reply). NOT level-based — using 'trigger'
+  // so getUnlockedEmails never shows it instantly on level change.
+  appearsAt: { type: 'trigger', event: 'FIRST_REPLY_SENT' },
 
   rawHeaders: `Return-Path: <>
 Received: from localhost by mail.hollowbrook.net (8.9.3/8.9.3);
@@ -404,7 +407,10 @@ const e6: EmailDef = {
   subject: 'Who is this?',
   date: '11/10/1999 07:15',
   character: 'dale',
-  appearsAt: { type: 'level', min: 1 },
+  // Arrives via timed UNLOCK_EMAIL('e6') after 3500 ms (same first-reply burst
+  // as e4). NOT level-based — 'trigger' keeps it off-screen until explicitly
+  // unlocked so the delay is always visible.
+  appearsAt: { type: 'trigger', event: 'FIRST_REPLY_SENT' },
 
   rawHeaders: `Return-Path: <dale@hollowbrook.net>
 Received: from dw-office.hollowbrook.net ([10.0.1.2])

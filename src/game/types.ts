@@ -32,7 +32,8 @@ export type UnlockCondition =
 export type GameEventName =
   | 'REPLY_SENT_TO_NELL'
   | 'REPLY_SENT_TO_DALE'
-  | 'HEADER_CLUE_3_FOUND'  // viewing raw headers on e4 triggers e7
+  | 'HEADER_CLUE_3_FOUND'   // viewing raw headers on e4 triggers e7
+  | 'FIRST_REPLY_SENT'      // e4 (MAILER-DAEMON) and e6 (Dale notice) arrive via timed UNLOCK_EMAIL
 
 // ----- Content types (declared here, implemented in src/content/) ---
 
