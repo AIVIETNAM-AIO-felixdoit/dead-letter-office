@@ -167,6 +167,8 @@ export function reducer(state: GameState, action: Action): GameState {
     // ---- Ghost draft evidence ------------------------------
 
     case 'TOGGLE_ATTACHED_CLUE':
+      // Evidence is locked once an ending has fired.
+      if (state.currentEnding !== 'none') return state
       return {
         ...state,
         attachedClues: setToggle(state.attachedClues, action.clueId),

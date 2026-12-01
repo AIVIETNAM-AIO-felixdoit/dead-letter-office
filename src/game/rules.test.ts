@@ -111,4 +111,13 @@ describe('game reducer properties', () => {
       RUNS,
     )
   })
+
+  it('evidence can be attached before an ending and is locked after it', () => {
+    const toggle = (s: GameState, c: ClueId) => reducer(s, { type: 'TOGGLE_ATTACHED_CLUE', clueId: c })
+    let s = ([2, 3, 5] as ClueId[]).reduce<GameState>(toggle, initialState)
+    expect([...s.attachedClues].sort()).toEqual([2, 3, 5])
+    s = reducer(s, { type: 'TRIGGER_ENDING', ending: 'A' })
+    expect(s.currentEnding).toBe('A')
+    expect(toggle(s, 2).attachedClues.has(2)).toBe(true)
+  })
 })
