@@ -57,10 +57,11 @@ export function MailClient() {
     prevLevel.current = hauntingLevel
   }, [hauntingLevel, playGlitch])
 
-  // Ctrl+Shift+R → reset without page reload (REQ-2.3)
+  // Ctrl+Alt+R → reset without page reload (REQ-2.3)
+  // (Ctrl+Shift+R is the browser's hard-reload on some systems — avoid it)
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'r') {
+      if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'r') {
         e.preventDefault()
         dispatch({ type: 'RESET' })
       }
@@ -119,7 +120,7 @@ export function MailClient() {
           onClick={handleReset}
           className="btn-reset"
           aria-label="Reset demo to initial state"
-          title="Reset Demo (Ctrl+Shift+R)"
+          title="Reset Demo (Ctrl+Alt+R)"
         >
           Reset Demo
         </button>
