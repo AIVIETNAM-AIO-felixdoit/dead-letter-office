@@ -609,7 +609,7 @@ textarea:focus {
   flex-shrink: 0;
   background: #111;
   border-bottom: 1px solid #333;
-  max-height: 130px;
+  max-height: 240px;
   overflow-y: auto;
 }
 
