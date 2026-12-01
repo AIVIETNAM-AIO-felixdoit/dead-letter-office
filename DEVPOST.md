@@ -68,7 +68,7 @@ You log in as a technician, mount the drive, and investigate Mara's mailbox.
 ## Accomplishments That We're Proud Of
 
 - All 16 tasks in the spec shipped, and the full path from login to both endings is playable on the live site.
-- 83 passing automated tests, including property-based tests that check the story invariants and tests for every email mutation and unlock delay.
+- 84 passing automated tests, including property-based tests that check the story invariants and tests for every email mutation and unlock delay.
 - Authentic zero-asset presentation: the dial-up modem, keystroke clicks and glitch sounds are synthesized with Web Audio, and the polaroid and CRT effects are drawn in code.
 - A story where the AI can never break the plot, because it only chooses a branch.
 
