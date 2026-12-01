@@ -89,9 +89,10 @@ function EndingA() {
               <p className="ending-message">
                 1 new message from mara.vance@hollowbrook.net:
                 <br />
+                <q>it went through.</q>
+                <br />
                 <q>thank you. tell nell i'm sorry i was late for dinner.</q>
               </p>
-              <p className="ending-dim">The inbox goes quiet.</p>
             </>
           )}
         </div>
@@ -172,9 +173,10 @@ function EndingB() {
           </ul>
 
           {done && (
-            <p className="ending-headline" aria-live="polite">
-              This account has been permanently disabled.
-            </p>
+            <div aria-live="polite">
+              <p className="ending-headline">This account has been permanently disabled.</p>
+              <p className="ending-headline">You are the new dead letter.</p>
+            </div>
           )}
 
           {done && (
