@@ -9,6 +9,8 @@
 //   Sent   — number of email IDs that have at least one reply
 // =============================================================
 
+import { ALL_EMAILS } from '../content/emails'
+import { getUnlockedEmails } from '../game/rules'
 import { useGame } from '../game/store'
 
 // At haunting level 0 the inbox unread count is off by +1 (REQ-5.6).
@@ -23,11 +25,16 @@ function inboxBadge(
 
 export function FolderList() {
   const { state, dispatch } = useGame()
-  const { activeFolder, unlockedEmails, readEmails, repliesSent, hauntingLevel } = state
+  const { activeFolder, readEmails, repliesSent, hauntingLevel } = state
 
-  // Counts derived from state — no content file needed yet
-  const inboxUnread = [...unlockedEmails].filter(id => id !== 'e8' && !readEmails.has(id)).length
-  const draftsCount = unlockedEmails.has('e8') ? 1 : 0
+  // Derive visible emails from the same source as EmailList — folder-aware.
+  const visibleIds = new Set(getUnlockedEmails(state, ALL_EMAILS))
+  const inboxUnread = ALL_EMAILS.filter(
+    (e) => e.folder === 'inbox' && visibleIds.has(e.id) && !readEmails.has(e.id),
+  ).length
+  const draftsCount = ALL_EMAILS.filter(
+    (e) => e.folder === 'drafts' && visibleIds.has(e.id),
+  ).length
   const sentCount   = Object.keys(repliesSent).length
 
   const badge = inboxBadge(inboxUnread, hauntingLevel)
