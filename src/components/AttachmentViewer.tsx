@@ -170,9 +170,6 @@ function PolaroidCanvas({ haunted }: { haunted: boolean }) {
         role="img"
         aria-label={haunted ? 'Mara facing the camera' : "Mara at her desk, 10/29, late again"}
       />
-      <div className="polaroid-caption">
-        {haunted ? 'SHE SEES YOU' : '10/29, late again'}
-      </div>
     </div>
   )
 }
