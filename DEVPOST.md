@@ -7,11 +7,24 @@ Repo: https://github.com/AIVIETNAM-AIO-felixdoit/dead-letter-office (MIT)
 
 We resurrected the 1999 chain email, and this time replying actually changes what happens.
 
-## Category Fit: Resurrection & Costume Contest
+## Category: Resurrection
+
+We are submitting to **Resurrection**. The haunted interface also fits the Costume Contest brief, so both are explained below, but Resurrection is our category.
 
 **Resurrection.** We brought back a dead piece of software: a Windows 98 era dial-up webmail client. You mount a recovered hard drive from a defunct ISP (Hollowbrook Online), watch the inbox sync at 14.4 kbps, and read mail from 1999 in a faithful Win98 window with bevelled buttons, a folder tree and a raw-headers view. Inside it is a playable mystery. The dead sysadmin, Mara Vance, "bounces" around the server and can only speak through MAILER-DAEMON errors, mutated emails and an unsent draft. The old format is the game: the clues are timestamps, `X-Filter` headers and attachments, the things a 1999 mail client actually showed.
 
 **Costume Contest.** The whole interface is the costume. A horror story wears the skin of a mail client: Win98 chrome, a green-on-black CRT boot screen, a scanline overlay that flickers at haunting level 1 and glitches at level 2, a pixel-art polaroid drawn on a canvas, and a synthesized modem handshake. The costume changes as the haunting grows. The title bar turns dark red and email bodies rewrite themselves.
+
+## Who It's For and Why It Matters
+
+Most people never look past the From line of an email, and phishing and spoofed mail rely on that. Dead Letter Office makes reading an email's metadata the core skill of the game. To solve the mystery you have to:
+
+- open **raw headers** and notice that a message's `Date:` (when it was written) differs from when it was delivered,
+- trace **Received:** hops to see which machine really sent a message,
+- spot an **`X-Filter`** rule that silently blocked mail,
+- treat attachments and logs as evidence instead of trusting what the message body claims.
+
+These are the same habits that help people spot a spoofed or tampered email in real life. The audience is mystery and narrative-game players, and anyone curious about how email actually works. They learn by playing, without reading a tutorial.
 
 ## Inspiration
 
@@ -34,6 +47,8 @@ You log in as a technician, mount the drive, and investigate Mara's mailbox.
 ## How We Built It & Kiro Workflow
 
 **Stack.** React 19, TypeScript (strict) and Vite. All styling is hand-written CSS with no UI framework: Win98 bevel utilities, CRT scanlines, flicker and glitch keyframes. Audio is synthesized with the Web Audio API (dial tones, modem screech, keystroke clicks, glitch sweeps), so the repo ships zero audio files and zero image files. The polaroid is drawn on a `<canvas>`. Game state is one React context and reducer, with the game rules in pure functions in `src/game/`. Components only read state and dispatch.
+
+**Pre-existing work, disclosed.** Early in the submission period one teammate made a single-file UI mockup with Gemini to agree on the look (`reference/gemini-mockup.html`). It is kept in the repo as a visual reference only. None of its code was copied; the app was built from the spec in Kiro. The project starts from the standard Vite + React + TypeScript template.
 
 **AI, with limits.** Replies go to a Vercel serverless function, `/api/classify-reply`. The API key is read from an environment variable and never reaches the browser. The model may only choose one of the fixed intents and write a line of flavor. The function validates the intent against a hard-coded list. If the call fails, times out, or no key is set, the client falls back to a deterministic keyword classifier (`src/game/offlineClassifier.ts`) and the scripted reply, so every branch is reachable offline.
 
